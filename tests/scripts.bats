@@ -2,6 +2,7 @@
 # Card detection, cable-watch.sh and the argument checks of the sudo scripts.
 
 setup() { load helper; common_setup; }
+teardown() { common_teardown; }
 
 @test "detection skips Wi-Fi and virtual cards" {
   fake_card awifi 1

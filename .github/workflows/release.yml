@@ -1,6 +1,7 @@
 name: Release
 
-# Publish a release for each version tag, such as v1.0.0.
+# Publish a release for each version tag. Tags with a hyphen, such as
+# v1.0.0-rc.1, become pre-releases.
 on:
   push:
     tags: ['v*.*.*']
@@ -20,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: make dist VERSION="$GITHUB_REF_NAME"
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+      - run: |
+          flags=()
+          [[ $GITHUB_REF_NAME != *-* ]] || flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes "${flags[@]}"
         env:
           GH_TOKEN: ${{ github.token }}
