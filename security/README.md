@@ -1,5 +1,7 @@
 # Security test scenarios
 
+**English** | [Italiano](README.it.md)
+
 Practise finding and closing weak points on your own network.
 
 | Level | Scenario | You need |

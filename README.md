@@ -4,6 +4,8 @@
 
 # networking_arsenal
 
+**English** | [Italiano](README.it.md)
+
 [![CI](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml)
 [![Release workflow](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/release.yml/badge.svg)](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/GiovanniBalestrieri/networking_arsenal)](https://github.com/GiovanniBalestrieri/networking_arsenal/releases/latest)
@@ -63,6 +65,7 @@ network, and you need neither sudo nor extra packages.
 ```bash
 ./play.sh        # terminal
 ./play.sh web    # browser, on this computer
+./play.sh --lang it    # in Italian
 ```
 
 Type `mission` to read the task, `hint` if you are stuck and `quit` to leave.

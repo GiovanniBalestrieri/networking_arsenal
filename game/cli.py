@@ -10,6 +10,7 @@ Usage:
 
 Progress is saved in $ARSENAL_SAVE, else in
 ${XDG_DATA_HOME:-~/.local/share}/networking_arsenal/progress.json.
+The language follows --lang, then $ARSENAL_LANG, then the system locale.
 $ARSENAL_LEVELS may point to another folder of level-N.json files.
 
 Exit codes: 0 done, 1 game error (such as a damaged save), 64 usage error
@@ -35,6 +36,15 @@ sys.dont_write_bytecode = True
 
 from engine import Game  # noqa: E402
 
+TEXT = {
+    "en": {"start": "Networking arsenal: the game. Everything runs on a simulated network.",
+           "help": "Type help for the commands and quit to leave.", "back": "Welcome back.",
+           "saved": "Progress saved. Type ./play.sh to continue later."},
+    "it": {"start": "Networking arsenal: il gioco. Tutto avviene su una rete simulata.",
+           "help": "Scrivi help per i comandi e quit per uscire.", "back": "Bentornato.",
+           "saved": "Progressi salvati. Scrivi ./play.sh per continuare più tardi."},
+}
+
 
 class GameError(Exception):
     """A problem to report in one line, without a traceback."""
@@ -45,6 +55,24 @@ def save_path():
         return Path(os.environ["ARSENAL_SAVE"]).expanduser()
     data = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
     return Path(data) / "networking_arsenal" / "progress.json"
+
+
+def system_language():
+    names = ("ARSENAL_LANG", "LC_ALL", "LC_MESSAGES", "LANG")
+    value = next((os.environ[n] for n in names if os.environ.get(n)), "")
+    return value[:2].lower() if value[:2].lower() in TEXT else "en"
+
+
+def load_texts(lang, levels):
+    """Return the translations, or None when the levels have none."""
+    folder = Path(os.environ.get("ARSENAL_LEVELS") or GAME_DIR / "levels") / lang
+    if lang == "en" or not folder.is_dir():
+        return None
+    try:
+        return [json.loads((folder / f"level-{level['number']}.json").read_text(encoding="utf-8"))
+                for level in levels]
+    except (OSError, ValueError) as exc:
+        raise GameError(f"Cannot read the translation in {folder}: {exc}") from None
 
 
 def load_levels():
@@ -61,9 +89,10 @@ def load_levels():
     return levels
 
 
-def open_game():
+def open_game(lang):
     """Return (game, resumed)."""
     levels = load_levels()
+    texts = load_texts(lang, levels)
     path = save_path()
     save = None
     if path.exists():
@@ -72,7 +101,7 @@ def open_game():
         except (OSError, ValueError) as exc:
             raise GameError(damaged(path, exc)) from None
     try:
-        return Game(levels, save=save), save is not None
+        return Game(levels, save=save, lang=lang, texts=texts), save is not None
     except ValueError as exc:
         if save is None:
             raise GameError(f"The level files cannot be played: {exc}") from None
@@ -106,24 +135,25 @@ def paint(text, on):
     if not on:
         return text
     rules = [(r"^\[ OK \]", "32"), (r"^\[FAIL\]", "31"), (r"^\[WARN\]", "33"),
-             (r"^(PASSED: .*|CONGRATS! .*)$", "1;32"), (r"^(Mission \d+/\d+: .*|Level \d+: .*)$", "1"),
-             (r"^(Hint: )", "36"), (r"^(Not quite\..*)$", "33")]
+             (r"^((PASSED|SUPERATA): .*|(CONGRATS|COMPLIMENTI)! .*)$", "1;32"), (r"^((Mission|Missione) \d+/\d+: .*|(Level|Livello) \d+: .*)$", "1"),
+             (r"^(Hint|Suggerimento): ", "36"), (r"^(Not quite|Non ancora)\..*$", "33")]
     for pattern, code in rules:
         text = re.sub(pattern, lambda m, c=code: f"\033[{c}m{m.group(0)}\033[0m", text, flags=re.M)
     return text
 
 
-def play():
-    game, resumed = open_game()
+def play(lang):
+    text = TEXT[lang]
+    game, resumed = open_game(lang)
     on = colours_on()
     try:
         import readline  # noqa: F401  gives input() line editing and history
     except ImportError:
         pass
-    print(paint("Networking arsenal: the game. Everything runs on a simulated network.", on))
-    print(paint("Type help for the commands and quit to leave.\n", on))
+    print(text["start"])
+    print(text["help"] + "\n")
     if resumed:
-        print(paint("Welcome back.\n\n" + game.input("mission"), on))
+        print(paint(text["back"] + "\n\n" + game.input("mission"), on))
     else:
         print(paint(game.welcome(), on))
     while True:
@@ -145,7 +175,7 @@ def play():
         write_save(game)
         if output:
             print(paint(output, on))
-    print("Progress saved. Type ./play.sh to continue later.")
+    print(text["saved"])
 
 
 # ---------------------------------------------------------------- web
@@ -202,6 +232,7 @@ class Parser(argparse.ArgumentParser):
 
 def main(argv=None):
     parser = Parser(prog="play.sh", description="Learn networking on a simulated network.")
+    parser.add_argument("--lang", choices=sorted(TEXT), default=system_language(), help="language of the game")
     sub = parser.add_subparsers(dest="mode")
     sub.add_parser("play", help="play in the terminal (default)")
     web_mode = sub.add_parser("web", help="play in the browser, on this computer")
@@ -213,14 +244,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.mode in (None, "play"):
-            play()
+            play(args.lang)
         elif args.mode == "web":
             web(args.port)
         elif args.mode == "status":
-            game, _resumed = open_game()
+            game, _resumed = open_game(args.lang)
             print(json.dumps(game.status(), indent=2))
         else:
-            game, _resumed = open_game()
+            game, _resumed = open_game(args.lang)
             output = game.input(args.line)
             write_save(game)
             if args.json:

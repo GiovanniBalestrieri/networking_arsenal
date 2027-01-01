@@ -1,5 +1,7 @@
 # Security level 2: Harden a server
 
+**English** | [Italiano](README.it.md)
+
 **Situation:** the frontend and backend from
 [course level 2](../../courses/level-2/README.md). Someone keeps trying passwords
 on the server.
