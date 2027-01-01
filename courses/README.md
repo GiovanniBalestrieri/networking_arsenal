@@ -12,6 +12,9 @@ diagram, a short lecture, commands to try and exercises with answers.
 Finish a level, then do its security scenario. The addresses in the diagrams are
 examples; replace them with the ones on your network.
 
+All machines run Ubuntu in this release. A Windows desktop is
+[planned](../README.md#roadmap).
+
 You need a computer with Ubuntu and a network you administer. Two machines are
 enough for levels 1 and 2. Level 3 needs two routers; without them, work through
 the diagram and the exercises.
