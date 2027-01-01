@@ -2,6 +2,7 @@
 # One test per exit code, then profile handling and logging.
 
 setup() { load helper; common_setup; }
+teardown() { common_teardown; }
 
 @test "exit 0 when internet, DNS and web work" {
   run ./netcheck.sh
