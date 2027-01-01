@@ -14,7 +14,7 @@ Bash scripts for tracing Ethernet cables through a building and testing each
 wall socket for internet access.
 
 - [Quick start](#quick-start)
-- [Scripts](#scripts)
+- [With or without sudo](#with-or-without-sudo)
 - [Testing a socket](#testing-a-socket)
 - [Tracing a cable](#tracing-a-cable)
 - [Development](#development)
@@ -52,20 +52,51 @@ RESULT: INTERNET WORKS on this cable
 [INFO] Previous network profile restored
 ```
 
-## Scripts
+## With or without sudo
 
-| Script | Purpose | Root |
-|---|---|:---:|
-| `netcheck.sh` | Test the cable for internet access | No |
-| `cable-watch.sh` | Beep when the link goes up or down | No |
-| `port-blink.sh` | Blink the LED of your port on the switch | Yes |
-| `switch-id.sh` | Show the switch name and port (managed switches) | Yes |
-| `dhcp-servers.sh` | List the DHCP servers on the cable | Yes |
-| `lan-scan.sh` | List devices; root adds MAC address and vendor | Optional |
-| `install-tools.sh` | Install the required packages with `apt` | Uses `sudo` |
+> [!TIP]
+> **No admin password? You can still debug the network.** Clone the repo and run
+> `./nosudo-debug.sh`. It needs `bash`, `ip` and `ping`, which most Linux
+> systems include, so you can skip `install-tools.sh`.
+
+### Without sudo
+
+| Script | Purpose |
+|---|---|
+| `nosudo-debug.sh` | Report the link, address, gateway, routers and nearby devices |
+| `netcheck.sh` | Test the cable for internet access |
+| `cable-watch.sh` | Beep when the link goes up or down |
+| `lan-scan.sh` | List devices with `nmap` |
+
+```bash
+./nosudo-debug.sh        # full report, about 10 seconds
+./nosudo-debug.sh -q     # skip the search for other devices
+./cable-watch.sh         # find your cable by unplugging it
+./netcheck.sh -d         # get an address and test for internet
+```
+
+`netcheck.sh` needs `curl` and `dig`. Its `-d` option asks NetworkManager for a
+temporary profile. Desktop sessions allow this in most setups; over SSH,
+NetworkManager may refuse or ask for a password.
+
+### With sudo
+
+| Script | Purpose |
+|---|---|
+| `port-blink.sh` | Blink the LED of your port on the switch |
+| `switch-id.sh` | Show the switch name and port (managed switches) |
+| `dhcp-servers.sh` | List the DHCP servers on the cable |
+| `lan-scan.sh` | List devices with MAC address and vendor |
+| `install-tools.sh` | Install the packages with `apt`; calls `sudo` itself |
+
+```bash
+sudo ./switch-id.sh      # which switch and port am I on?
+sudo ./dhcp-servers.sh   # is a second router handing out addresses?
+sudo ./lan-scan.sh       # which devices are here?
+```
 
 The scripts pick the first wired card. To choose another, use
-`./netcheck.sh -i eth1`, or pass the name as the first argument to the other
+`-i eth1` with `netcheck.sh` and `nosudo-debug.sh`, or pass the name as the first argument to the other
 scripts: `./cable-watch.sh eth1`. List your cards with `ip -br link`.
 
 `port-blink.sh` cuts the link on your port for 3 seconds at a time.
