@@ -205,12 +205,15 @@ workflow and the release steps.
 
 ## License
 
-Copyright 2027 Giovanni Balestrieri and contributors. Created for
-[Pesco Innovation Hub](https://pescoinnovationhub.com).
+Copyright 2027 Giovanni Balestrieri and contributors.
 
-This project uses the [GNU General Public License v3.0](LICENSE) or later. You
-may use, change and sell it. If you distribute it, share the source under the
-same license and keep the credits in [NOTICE](NOTICE).
+This project is free software: anyone can use, change, share and sell it under
+the [GNU General Public License](LICENSE), version 3 or later. If you distribute
+it, share the source under the same license and keep the credits in
+[NOTICE](NOTICE).
+
+First developed for the
+[Pesco Innovation Hub](https://pescoinnovationhub.com) community.
 
 ## Permitted use
 
