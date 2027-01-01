@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     container: ${{ matrix.image }}
     steps:
-      - run: apt-get update && apt-get install -y bats make git tcpdump nmap
+      - run: apt-get update && apt-get install -y bats make git tcpdump nmap python3
       - uses: actions/checkout@v7
       # A normal user is needed to test the root checks.
       - run: |

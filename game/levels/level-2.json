@@ -1,0 +1,408 @@
+{
+  "number": 2,
+  "title": "Servers",
+  "intro": "A small shop runs on two servers. The frontend shows the pages, and the backend handles the orders. Customers say that the orders do not load. Find the fault, repair it, then make the servers harder to attack.",
+  "outro": "You followed a request through two servers, repaired a service and closed a risky port. System administrators do this when an alert arrives: test, read the log, repair, confirm. Next you work across several networks.",
+  "lecture": "courses/level-2/README.md",
+  "start": "laptop",
+  "networks": {
+    "lan": "192.168.1.0/24",
+    "wan": "203.0.113.0/24"
+  },
+  "dns": {
+    "router": "192.168.1.1",
+    "laptop": "192.168.1.10",
+    "frontend": "192.168.1.30",
+    "backend": "192.168.1.40",
+    "learn.example": "203.0.113.80"
+  },
+  "hosts": {
+    "internet": {
+      "label": "Internet",
+      "kind": "internet",
+      "x": 120,
+      "y": 110,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "wan",
+          "ip": "203.0.113.1"
+        }
+      ],
+      "extra_ips": [
+        "8.8.8.8",
+        "1.1.1.1",
+        "203.0.113.80"
+      ],
+      "services": {
+        "80": {
+          "name": "http",
+          "version": "nginx 1.24.0",
+          "unit": "nginx",
+          "pages": {
+            "/": {
+              "status": 200,
+              "body": "<h1>Learn networking</h1>\n"
+            }
+          }
+        }
+      }
+    },
+    "router": {
+      "label": "Router",
+      "kind": "router",
+      "x": 350,
+      "y": 110,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "lan",
+          "ip": "192.168.1.1"
+        },
+        {
+          "name": "eth1",
+          "net": "wan",
+          "ip": "203.0.113.10"
+        }
+      ],
+      "gateway": "203.0.113.1",
+      "forward": true,
+      "nat": true,
+      "services": {
+        "53": {
+          "name": "dns",
+          "version": "dnsmasq 2.90",
+          "unit": "dnsmasq"
+        }
+      }
+    },
+    "switch": {
+      "label": "Switch",
+      "kind": "switch",
+      "x": 600,
+      "y": 110
+    },
+    "laptop": {
+      "label": "Laptop",
+      "kind": "pc",
+      "x": 600,
+      "y": 290,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "lan",
+          "ip": "192.168.1.10"
+        }
+      ],
+      "gateway": "192.168.1.1"
+    },
+    "frontend": {
+      "label": "Frontend",
+      "kind": "server",
+      "x": 900,
+      "y": 110,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "lan",
+          "ip": "192.168.1.30"
+        }
+      ],
+      "gateway": "192.168.1.1",
+      "files": {
+        "/var/log/auth.log": "Jan  1 08:01:12 frontend sshd[2114]: Accepted publickey for student from 192.168.1.10 port 50310 ssh2\nJan  1 08:14:03 frontend sshd[2114]: Failed password for root from 198.51.100.77 port 50122 ssh2\nJan  1 08:14:09 frontend sshd[2114]: Failed password for root from 198.51.100.23 port 50122 ssh2\nJan  1 08:20:44 frontend sshd[2114]: Accepted publickey for student from 192.168.1.10 port 50310 ssh2\nJan  1 08:31:10 frontend sshd[2114]: Failed password for invalid user admin from 198.51.100.23 port 50122 ssh2\nJan  1 08:31:15 frontend sshd[2114]: Failed password for root from 192.0.2.15 port 50122 ssh2\nJan  1 08:40:02 frontend sshd[2114]: Accepted publickey for student from 192.168.1.10 port 50310 ssh2\nJan  1 08:52:37 frontend sshd[2114]: Accepted publickey for student from 192.168.1.10 port 50310 ssh2\nJan  1 09:02:21 frontend sshd[2114]: Failed password for invalid user test from 198.51.100.23 port 50122 ssh2\nJan  1 09:02:27 frontend sshd[2114]: Failed password for root from 198.51.100.77 port 50122 ssh2\nJan  1 09:10:00 frontend sshd[2114]: Accepted publickey for student from 192.168.1.10 port 50310 ssh2\nJan  1 09:12:48 frontend sshd[2114]: Failed password for root from 198.51.100.23 port 50122 ssh2\nJan  1 09:15:31 frontend sshd[2114]: Failed password for invalid user guest from 192.0.2.15 port 50122 ssh2\nJan  1 09:22:19 frontend sshd[2114]: Accepted publickey for student from 192.168.1.10 port 50310 ssh2\nJan  1 09:30:05 frontend sshd[2114]: Failed password for root from 198.51.100.23 port 50122 ssh2\nJan  1 09:41:53 frontend sshd[2114]: Accepted publickey for student from 192.168.1.10 port 50310 ssh2\nJan  1 09:44:40 frontend sshd[2114]: Failed password for student from 192.168.1.10 port 50122 ssh2\nJan  1 09:44:52 frontend sshd[2114]: Accepted publickey for student from 192.168.1.10 port 50310 ssh2\nJan  1 09:58:11 frontend sshd[2114]: Failed password for invalid user oracle from 198.51.100.23 port 50122 ssh2\nJan  1 10:05:26 frontend sshd[2114]: Accepted publickey for student from 192.168.1.10 port 50310 ssh2\nJan  1 10:07:33 frontend sshd[2114]: Failed password for root from 198.51.100.23 port 50122 ssh2\nJan  1 10:09:02 frontend sshd[2114]: Failed password for invalid user admin from 198.51.100.77 port 50122 ssh2\nJan  1 10:12:45 frontend sshd[2114]: Failed password for root from 192.0.2.15 port 50122 ssh2\nJan  1 10:15:20 frontend sshd[2114]: Failed password for root from 198.51.100.77 port 50122 ssh2\n"
+      },
+      "services": {
+        "22": {
+          "name": "ssh",
+          "version": "OpenSSH 9.6p1 Ubuntu",
+          "unit": "ssh"
+        },
+        "23": {
+          "name": "telnet",
+          "version": "Linux telnetd",
+          "unit": "telnet"
+        },
+        "80": {
+          "name": "http",
+          "version": "nginx 1.24.0",
+          "unit": "nginx",
+          "pages": {
+            "/": {
+              "status": 200,
+              "body": "<h1>Corner Shop</h1>\n"
+            },
+            "/api/orders": {
+              "proxy": "http://backend:8000/orders"
+            }
+          }
+        }
+      }
+    },
+    "backend": {
+      "label": "Backend",
+      "kind": "server",
+      "x": 900,
+      "y": 290,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "lan",
+          "ip": "192.168.1.40"
+        }
+      ],
+      "gateway": "192.168.1.1",
+      "services": {
+        "22": {
+          "name": "ssh",
+          "version": "OpenSSH 9.6p1 Ubuntu",
+          "unit": "ssh"
+        },
+        "8000": {
+          "name": "http",
+          "version": "Python http.server 3.12",
+          "unit": "api",
+          "up": false,
+          "pages": {
+            "/orders": {
+              "status": 200,
+              "body": "{\"orders\": [101, 102, 103]}\n"
+            }
+          },
+          "log": "Jan 01 07:30:00 backend systemd[1]: Started api.service.\nJan 01 07:30:01 backend api[811]: Listening on 0.0.0.0:8000\nJan 01 07:58:40 backend kernel: Out of memory: Killed process 811 (api)\nJan 01 07:58:40 backend systemd[1]: api.service: Failed with result 'oom-kill'.\n"
+        }
+      }
+    }
+  },
+  "links": [
+    [
+      "internet",
+      "router"
+    ],
+    [
+      "router",
+      "switch"
+    ],
+    [
+      "switch",
+      "laptop"
+    ],
+    [
+      "switch",
+      "frontend"
+    ],
+    [
+      "switch",
+      "backend"
+    ]
+  ],
+  "missions": [
+    {
+      "title": "Open the shop",
+      "task": "You are on the laptop. Open the home page of the server named frontend from the command line.",
+      "hint": "Run: curl http:// followed by the name of the server.",
+      "explain": "curl fetches a page like a browser, but shows the raw answer. The page arrived, so the frontend and its web server work.",
+      "check": {
+        "type": "command",
+        "line": "\\bcurl\\b.*(frontend|192\\.168\\.1\\.30)",
+        "output": "Corner Shop",
+        "host": "laptop"
+      },
+      "solution": [
+        "curl http://frontend/"
+      ]
+    },
+    {
+      "title": "See the error",
+      "task": "The orders come from the path /api/orders on the frontend. Which HTTP status code do you get?",
+      "hint": "Run: curl -i with the address of the frontend and the path. The code is in the first line.",
+      "explain": "502 means Bad Gateway. The frontend received your request, but got no valid answer from the server behind it.",
+      "check": {
+        "type": "answer",
+        "accept": "(http )?502( bad gateway)?"
+      },
+      "solution": [
+        "curl -i http://frontend/api/orders",
+        "answer 502"
+      ]
+    },
+    {
+      "title": "Find the faulty machine",
+      "task": "The frontend passes /api/orders to port 8000 on the backend, path /orders. Ask each server directly. Which machine is at fault?",
+      "hint": "Run: curl http://backend:8000/orders. Compare the result with the home page of the frontend.",
+      "explain": "Connection refused means that the machine answered, but no program listens on that port. The machine is on, so look at its service.",
+      "check": {
+        "type": "answer",
+        "accept": "(the )?backend( server)?|192\\.168\\.1\\.40(:8000)?"
+      },
+      "solution": [
+        "curl http://backend:8000/orders",
+        "answer backend"
+      ]
+    },
+    {
+      "title": "Go to the fault",
+      "task": "Log in to the machine at fault. Your user name is student.",
+      "hint": "Run: ssh student@ followed by the name of the machine.",
+      "explain": "Logs and services belong to one machine. You need a shell there to read and repair them.",
+      "check": {
+        "type": "session",
+        "host": "backend"
+      },
+      "solution": [
+        "ssh student@backend"
+      ]
+    },
+    {
+      "title": "Read the log",
+      "task": "On the backend, the orders come from a service named api. Check its status, then read its log. What did the machine run out of?",
+      "hint": "Run: systemctl status api. Then run: journalctl -u api",
+      "explain": "The system stopped the program to protect the machine. Read the log before you restart, because the cause tells you whether the fault will return.",
+      "check": {
+        "type": "answer",
+        "accept": "((out of|free|the|system) )*(memory|ram)"
+      },
+      "solution": [
+        "systemctl status api",
+        "journalctl -u api",
+        "answer memory"
+      ]
+    },
+    {
+      "title": "Repair the service",
+      "task": "Still on the backend, get the api service running again.",
+      "hint": "Use sudo systemctl with the word restart and the name of the service.",
+      "explain": "systemctl controls the services of an Ubuntu server. A restart brings the shop back, but a real team would also find out why memory ran out.",
+      "check": {
+        "type": "state",
+        "host": "backend",
+        "services": {
+          "api": true
+        }
+      },
+      "solution": [
+        "sudo systemctl restart api"
+      ]
+    },
+    {
+      "title": "Confirm the repair",
+      "task": "Type exit to return to the laptop. Show that the orders load through the frontend, as a customer would see them.",
+      "hint": "Run the curl command for /api/orders on the frontend again.",
+      "explain": "A running service is not yet a working shop. Test the whole path from the customer's side before you report the fault as solved.",
+      "check": {
+        "type": "command",
+        "line": "\\bcurl\\b.*(frontend|192\\.168\\.1\\.30)(:80)?/api/orders",
+        "output": "\\b101\\b",
+        "host": "laptop"
+      },
+      "solution": [
+        "exit",
+        "curl http://frontend/api/orders"
+      ]
+    },
+    {
+      "title": "Find the risky service",
+      "task": "Now look for weak points. From the laptop, scan the frontend and the backend. One open port belongs to a service that sends passwords unencrypted. Which port?",
+      "hint": "Run nmap once for each server. Ask for every service whether it is an old way to log in.",
+      "explain": "Telnet sends everything as plain text, so anyone on the path can read the password. SSH does the same job with encryption.",
+      "check": {
+        "type": "answer",
+        "accept": "(port )?23(/tcp)?|telnet|(port )?23(/tcp)? \\(?telnet\\)?"
+      },
+      "solution": [
+        "nmap frontend",
+        "nmap backend",
+        "answer 23"
+      ]
+    },
+    {
+      "title": "Close the door",
+      "task": "Log in to the server that runs the risky service and stop it. The service has the same name as in the scan.",
+      "hint": "First use ssh. Then run sudo systemctl stop with the name of the service.",
+      "explain": "A stopped service cannot be attacked. On a real server you also remove it, so that it does not return after a reboot.",
+      "check": {
+        "type": "state",
+        "host": "frontend",
+        "services": {
+          "telnet": false,
+          "ssh": true
+        }
+      },
+      "solution": [
+        "ssh student@frontend",
+        "sudo systemctl stop telnet"
+      ]
+    },
+    {
+      "title": "Find the password guesser",
+      "task": "Stay on the frontend. The file /var/log/auth.log records each login. Which address has the most failed logins?",
+      "hint": "Keep the lines with \"Failed password\" using grep. Cut out the addresses with grep -oE 'from [0-9.]+'. Then use sort, uniq -c and sort -rn.",
+      "explain": "uniq -c counts equal lines that follow each other, so sort must come first. Count only failures, because the busiest address can be a colleague who logs in correctly.",
+      "check": {
+        "type": "answer",
+        "accept": "(from )?198\\.51\\.100\\.23"
+      },
+      "solution": [
+        "grep \"Failed password\" /var/log/auth.log | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn",
+        "answer 198.51.100.23"
+      ]
+    },
+    {
+      "title": "Stop the guessing",
+      "task": "You want password guessing on SSH to become useless. What do you change, and in which order?",
+      "hint": "What happens to you if the new login method does not work?",
+      "explain": "Nobody can guess a key. Test it first, because you lock yourself out if passwords are off and the key fails.",
+      "check": {
+        "type": "choice",
+        "options": [
+          "Turn off password login first, then create a key, because this closes the gap sooner",
+          "Move SSH to another port and keep passwords, because attackers cannot find the new port",
+          "Ask for longer passwords and allow root login, because one strong account is easier to watch",
+          "Set up key login, test it in a second terminal, then turn off password login, because a key cannot be guessed"
+        ],
+        "accept": "d"
+      },
+      "solution": [
+        "answer d"
+      ]
+    },
+    {
+      "title": "Choose the firewall default",
+      "task": "You set up the firewall on the backend. What should it do with incoming connections that no rule mentions?",
+      "hint": "Think of a program that someone installs next month.",
+      "explain": "With refuse as the default, a forgotten or new service stays private. You then open only what is needed, such as port 8000 for the frontend.",
+      "check": {
+        "type": "choice",
+        "options": [
+          "Refuse them, because new programs then stay private until you decide",
+          "Allow them and block known bad addresses, because the list covers most attackers",
+          "Allow them from the internet only, because the local network is the larger risk",
+          "Allow them and write them to a log, because you can block them after an attack"
+        ],
+        "accept": "a"
+      },
+      "solution": [
+        "answer a"
+      ]
+    },
+    {
+      "title": "Handle repeat offenders",
+      "task": "Fail2ban bans an address for one hour after several failed logins. The same address returns after every ban. What do you change?",
+      "hint": "Look for the option that remembers earlier bans.",
+      "explain": "The recidive jail reads Fail2ban's own log and finds addresses that were banned several times. It bans them for much longer, while a user with a typing error waits only a short time.",
+      "check": {
+        "type": "choice",
+        "options": [
+          "Ban every address forever after one failed login, because real users do not make mistakes",
+          "Raise the number of allowed failures, because fewer bans make the log easier to read",
+          "Turn on the recidive jail, because it gives longer bans to addresses that keep coming back",
+          "Restart Fail2ban every hour, because it then reads the log from the start"
+        ],
+        "accept": "c"
+      },
+      "solution": [
+        "answer c"
+      ]
+    }
+  ]
+}
