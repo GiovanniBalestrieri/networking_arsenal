@@ -1,0 +1,352 @@
+{
+  "number": 1,
+  "title": "Your first network",
+  "intro": "You sit at a laptop on a small home network. A router connects it to the internet, and a desktop stands in another room. Find out how the network fits together, then work on the desktop without leaving your chair.",
+  "outro": "You checked a connection step by step and worked on a remote machine. Help desk technicians use the same order every day: address, gateway, internet, names. Next you look after two servers.",
+  "lecture": "courses/level-1/README.md",
+  "start": "laptop",
+  "networks": {
+    "lan": "192.168.1.0/24",
+    "wan": "203.0.113.0/24"
+  },
+  "dns": {
+    "router": "192.168.1.1",
+    "laptop": "192.168.1.10",
+    "desktop": "192.168.1.20",
+    "learn.example": "203.0.113.80"
+  },
+  "hosts": {
+    "internet": {
+      "label": "Internet",
+      "kind": "internet",
+      "x": 130,
+      "y": 170,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "wan",
+          "ip": "203.0.113.1"
+        }
+      ],
+      "extra_ips": [
+        "8.8.8.8",
+        "1.1.1.1",
+        "203.0.113.80"
+      ],
+      "services": {
+        "80": {
+          "name": "http",
+          "version": "nginx 1.24.0",
+          "unit": "nginx",
+          "pages": {
+            "/": {
+              "status": 200,
+              "body": "<h1>Learn networking</h1>\n"
+            }
+          }
+        }
+      }
+    },
+    "router": {
+      "label": "Router",
+      "kind": "router",
+      "x": 390,
+      "y": 170,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "lan",
+          "ip": "192.168.1.1"
+        },
+        {
+          "name": "eth1",
+          "net": "wan",
+          "ip": "203.0.113.10"
+        }
+      ],
+      "gateway": "203.0.113.1",
+      "forward": true,
+      "nat": true,
+      "services": {
+        "53": {
+          "name": "dns",
+          "version": "dnsmasq 2.90",
+          "unit": "dnsmasq"
+        }
+      }
+    },
+    "switch": {
+      "label": "Switch",
+      "kind": "switch",
+      "x": 650,
+      "y": 170
+    },
+    "laptop": {
+      "label": "Laptop",
+      "kind": "pc",
+      "x": 940,
+      "y": 85,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "lan",
+          "ip": "192.168.1.10"
+        }
+      ],
+      "gateway": "192.168.1.1"
+    },
+    "desktop": {
+      "label": "Desktop",
+      "kind": "pc",
+      "x": 940,
+      "y": 255,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "lan",
+          "ip": "192.168.1.20"
+        }
+      ],
+      "gateway": "192.168.1.1",
+      "files": {
+        "~/Downloads/index.html": "<h1>My first website</h1>\n"
+      },
+      "services": {
+        "22": {
+          "name": "ssh",
+          "version": "OpenSSH 9.6p1 Ubuntu",
+          "unit": "ssh"
+        },
+        "3389": {
+          "name": "ms-wbt-server",
+          "version": "xrdp 0.9.24",
+          "unit": "xrdp"
+        }
+      }
+    }
+  },
+  "links": [
+    [
+      "internet",
+      "router"
+    ],
+    [
+      "router",
+      "switch"
+    ],
+    [
+      "switch",
+      "laptop"
+    ],
+    [
+      "switch",
+      "desktop"
+    ]
+  ],
+  "missions": [
+    {
+      "title": "Find your address",
+      "task": "You are on the laptop. Which IPv4 address does its network card have?",
+      "hint": "Run: ip addr. Look for the line that starts with inet on the card eth0.",
+      "explain": "Every machine needs an address so that replies can find it. The address 127.0.0.1 always means the machine itself, so it does not count.",
+      "check": {
+        "type": "answer",
+        "accept": "192\\.168\\.1\\.10(/24)?"
+      },
+      "solution": [
+        "ip addr",
+        "answer 192.168.1.10"
+      ]
+    },
+    {
+      "title": "Find the way out",
+      "task": "Traffic for other networks leaves through one address, the gateway. What is the laptop's gateway?",
+      "hint": "Run: ip route. Read the line that starts with default.",
+      "explain": "The laptop reaches its own network directly. It sends everything else to the gateway, which is the router.",
+      "check": {
+        "type": "answer",
+        "accept": "192\\.168\\.1\\.1"
+      },
+      "solution": [
+        "ip route",
+        "answer 192.168.1.1"
+      ]
+    },
+    {
+      "title": "Reach the internet",
+      "task": "Test whether packets get to the internet and back. Use the public address 8.8.8.8.",
+      "hint": "Run: ping -c 3 followed by the address.",
+      "explain": "Every reply proves that the cable, your address, the gateway and the provider work. An address needs no name lookup, so this test leaves DNS out.",
+      "check": {
+        "type": "command",
+        "line": "\\bping\\b.*\\b8\\.8\\.8\\.8\\b",
+        "output": "(?<!\\d)0% packet loss",
+        "host": "laptop"
+      },
+      "solution": [
+        "ping -c 3 8.8.8.8"
+      ]
+    },
+    {
+      "title": "Look up a name",
+      "task": "People use names, but packets need addresses. Which address belongs to learn.example?",
+      "hint": "Run: dig +short followed by the name.",
+      "explain": "DNS turns a name into an address. Your browser does this lookup before it opens a website.",
+      "check": {
+        "type": "answer",
+        "accept": "203\\.0\\.113\\.80"
+      },
+      "solution": [
+        "dig +short learn.example",
+        "answer 203.0.113.80"
+      ]
+    },
+    {
+      "title": "Read a failed connection",
+      "task": "On another computer, ping 8.8.8.8 works, but no website opens by name. What do you check next?",
+      "hint": "Compare your last two missions. Which one used an address, and which one used a name?",
+      "explain": "The ping proves that the path to the internet works. Only the step from name to address is left, so check which DNS server the computer uses and whether it answers.",
+      "check": {
+        "type": "choice",
+        "options": [
+          "The network cable, because websites need a faster link than ping",
+          "The gateway address, because the computer cannot leave its network",
+          "The DNS server setting, because names are not turned into addresses",
+          "The SSH service, because it encrypts the connection to websites"
+        ],
+        "accept": "c"
+      },
+      "solution": [
+        "answer c"
+      ]
+    },
+    {
+      "title": "Find the desktop",
+      "task": "Scan your own network, 192.168.1.0/24. At which address is the desktop?",
+      "hint": "Run: nmap -sn followed by the network. You already know the laptop and the router.",
+      "explain": "The scan asks every address in the network whether a machine is there. Scan only networks that you own or have permission to test.",
+      "check": {
+        "type": "answer",
+        "accept": "192\\.168\\.1\\.20(/24)?"
+      },
+      "solution": [
+        "nmap -sn 192.168.1.0/24",
+        "answer 192.168.1.20"
+      ]
+    },
+    {
+      "title": "Let a script check",
+      "task": "Run nosudo-debug.sh on the laptop and read the report. It tests the gateway, 8.8.8.8 and one more internet address. Which one?",
+      "hint": "Run: nosudo-debug.sh. Read the part about reachability.",
+      "explain": "The script repeats the checks you did by hand. Two internet addresses are better than one, because a single server can be down while the connection works.",
+      "check": {
+        "type": "answer",
+        "accept": "1\\.1\\.1\\.1"
+      },
+      "solution": [
+        "nosudo-debug.sh",
+        "answer 1.1.1.1"
+      ]
+    },
+    {
+      "title": "Find the door for SSH",
+      "task": "SSH lets you work on another machine. Scan the desktop. On which port does SSH wait?",
+      "hint": "Run: nmap desktop. Read the line with the service ssh.",
+      "explain": "The address selects the machine and the port selects the program. An open port means that a program is waiting for connections.",
+      "check": {
+        "type": "answer",
+        "accept": "(port )?22(/tcp)?"
+      },
+      "solution": [
+        "nmap desktop",
+        "answer 22"
+      ]
+    },
+    {
+      "title": "Log in to the desktop",
+      "task": "Open a shell on the desktop from the laptop. Your user name there is student.",
+      "hint": "Run: ssh student@ followed by the name or the address of the desktop.",
+      "explain": "The prompt now shows the desktop, so your commands run there. SSH encrypts everything between the two machines.",
+      "check": {
+        "type": "session",
+        "host": "desktop"
+      },
+      "solution": [
+        "ssh student@desktop"
+      ]
+    },
+    {
+      "title": "Build a project folder",
+      "task": "On the desktop, create the folder ~/projects/website. Then move ~/Downloads/index.html into it.",
+      "hint": "Use mkdir -p for the folder. Then use mv with the file first and the folder second.",
+      "explain": "The option -p also creates the parent folder when it is missing. mv moves the file, so no copy stays in Downloads.",
+      "check": {
+        "type": "state",
+        "host": "desktop",
+        "dirs": [
+          "~/projects/website"
+        ],
+        "files": {
+          "~/projects/website/index.html": "My first website"
+        },
+        "absent": [
+          "~/Downloads/index.html"
+        ]
+      },
+      "solution": [
+        "mkdir -p ~/projects/website",
+        "mv ~/Downloads/index.html ~/projects/website/"
+      ]
+    },
+    {
+      "title": "Write a note",
+      "task": "Still on the desktop, create the file ~/projects/website/notes.txt. It must contain the word backup.",
+      "hint": "Use echo with your text, then > and the path of the file.",
+      "explain": "The sign > sends the output of a command into a file and replaces what was there. Use >> to add a line instead.",
+      "check": {
+        "type": "state",
+        "host": "desktop",
+        "files": {
+          "~/projects/website/notes.txt": "(?i)\\bbackup\\b"
+        }
+      },
+      "solution": [
+        "echo \"backup every friday\" > ~/projects/website/notes.txt"
+      ]
+    },
+    {
+      "title": "Spot the remote desktop",
+      "task": "Type exit to return to the laptop. The desktop also shares its screen through remote desktop (RDP). Which port does it use?",
+      "hint": "Run: nmap desktop again. Look at the port that is not SSH.",
+      "explain": "Port 3389 is the standard port for RDP. nmap lists it as ms-wbt-server, an old name for the same service.",
+      "check": {
+        "type": "answer",
+        "accept": "(port )?3389(/tcp)?"
+      },
+      "solution": [
+        "exit",
+        "nmap desktop",
+        "answer 3389"
+      ]
+    },
+    {
+      "title": "Work from outside",
+      "task": "You want to use the remote desktop while you travel. What is the safest way to set it up?",
+      "hint": "Who else could reach the login screen with each option?",
+      "explain": "Attackers scan the internet for remote desktops and guess passwords. A VPN lets you into the network first, so the port stays hidden from everyone else.",
+      "check": {
+        "type": "choice",
+        "options": [
+          "Forward port 3389 on the router and choose a long password, because a strong password is enough",
+          "Connect to a VPN at home first, because the port then stays closed to the internet",
+          "Forward a different port to 3389, because scanners look only at the standard port",
+          "Turn off the desktop's firewall while you travel, because it may block your hotel's address"
+        ],
+        "accept": "b"
+      },
+      "solution": [
+        "answer b"
+      ]
+    }
+  ]
+}

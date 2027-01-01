@@ -9,6 +9,7 @@ it, so edit only this file.
 | Path | Content |
 |---|---|
 | `courses/level-N/` | Lectures and exercises |
+| `game/` | Simulated network, terminal and browser game; its README is the contract |
 | `security/level-N/` | Defensive test scenarios |
 | `diagnostics/ethernet/`, `diagnostics/wireless/` | One script per task, run from any directory |
 | `lib/common.sh` | Shared helpers: output, card detection, link check |
@@ -20,7 +21,7 @@ it, so edit only this file.
 
 ```bash
 make lint   # ShellCheck
-make test   # Bats
+make test   # Bats and Python unittest
 ```
 
 Run both before each commit.
@@ -45,6 +46,12 @@ Run both before each commit.
 - In `security/`, name the setting to review and the reason. Do not include
   configuration files or tools that attack a target.
 - State that tests need permission wherever a lesson scans or loads a machine.
+
+## Game rules
+
+- `game/engine.py` uses no file, network, process or clock access.
+- Each mission has a `solution` that the tests play.
+- Tasks do not reveal the answer, and hints name the command.
 
 ## Public repository
 

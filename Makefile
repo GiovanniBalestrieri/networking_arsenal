@@ -9,6 +9,7 @@ lint:
 
 test:
 	bats tests
+	python3 -B -m unittest discover -s tests -p 'test_*.py'
 
 dist:
 	mkdir -p dist

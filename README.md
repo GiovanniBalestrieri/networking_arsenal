@@ -19,9 +19,11 @@ Ethernet and Wi-Fi, all for Ubuntu, Debian and Kali Linux.
 
 - [What is inside](#what-is-inside)
 - [Learning path](#learning-path)
+- [Play the game](#play-the-game)
 - [Quick start](#quick-start)
 - [With or without sudo](#with-or-without-sudo)
 - [Agent skills and tools](#agent-skills-and-tools)
+- [Roadmap](#roadmap)
 - [Development](#development)
 - [Contributing](#contributing)
 - [License](#license)
@@ -31,6 +33,7 @@ Ethernet and Wi-Fi, all for Ubuntu, Debian and Kali Linux.
 | Folder | Content |
 |---|---|
 | [`courses/`](courses/README.md) | Lectures and exercises, levels 1 to 3 |
+| [`game/`](game/README.md) | Interactive missions on a simulated network |
 | [`diagnostics/ethernet/`](diagnostics/ethernet/README.md) | Test sockets, trace cables, find devices |
 | [`diagnostics/wireless/`](diagnostics/wireless/README.md) | Check Wi-Fi signal, security and packet loss |
 | [`security/`](security/README.md) | Defensive test scenarios, levels 1 to 3 |
@@ -46,7 +49,24 @@ Ethernet and Wi-Fi, all for Ubuntu, Debian and Kali Linux.
 | 2 | [Servers](courses/level-2/README.md): frontend, backend, ports, errors | [Harden a server](security/level-2/README.md) |
 | 3 | [Larger networks](courses/level-3/README.md): several routers, Wi-Fi, routes | [Survive an overload](security/level-3/README.md) |
 
+Every computer in the course runs Ubuntu for now. A Windows desktop is on the
+[roadmap](#roadmap).
+
 Here to fix a connection? Go to [Quick start](#quick-start).
+
+## Play the game
+
+Learn by doing on a simulated network, in the terminal or the browser. You type
+Linux commands, solve 40 missions and pass three levels. Nothing reaches a real
+network, and you need neither sudo nor extra packages.
+
+```bash
+./play.sh        # terminal
+./play.sh web    # browser, on this computer
+```
+
+Type `mission` to read the task, `hint` if you are stuck and `quit` to leave.
+[How the game works and how to add a level](game/README.md).
 
 ## Quick start
 
@@ -94,6 +114,7 @@ describe the problem. The repo includes instructions for these tools:
 | Skill | Use it to |
 |---|---|
 | [`network-debug`](.agents/skills/network-debug/SKILL.md) | Find out why a socket has no internet |
+| [`network-game`](.agents/skills/network-game/SKILL.md) | Play the course, or tutor a learner |
 | [`cable-tracing`](.agents/skills/cable-tracing/SKILL.md) | Match a cable with its switch port |
 
 Example requests:
@@ -114,6 +135,7 @@ result:
 | Nearby devices | `./diagnostics/ethernet/nosudo-debug.sh` | IP and MAC list |
 | Link changes | `timeout 120 ./diagnostics/ethernet/cable-watch.sh` | Times of `link UP` and `link DOWN` |
 | Wi-Fi state | `./diagnostics/wireless/wifi-check.sh` | Exit code |
+| Play one line | `./play.sh do "ip addr" --json` | `output` and `status` |
 | Past results | `cat logs/cables.csv` | One row per labelled test |
 
 A script can branch on the exit code:
@@ -133,13 +155,32 @@ The instructions tell agents to ask before they change the wired profile, cut a
 link or use `sudo`. Run `sudo` commands in your own terminal and keep your
 password out of the chat.
 
+## Roadmap
+
+**Now:** the laptops, desktops and servers in the course run Ubuntu.
+
+**Planned:** a Windows desktop joins the network, and you repeat the same checks
+from it. These built-in Windows commands cover the level 1 and 2 tasks:
+
+| Task | Ubuntu | Windows (PowerShell) |
+|---|---|---|
+| Address and gateway | `ip addr`, `ip route` | `ipconfig` |
+| Reach a machine | `ping -c 3 <host>` | `ping <host>` |
+| Routers on the way | `traceroute <host>` | `tracert <host>` |
+| Look up a name | `dig <name>` | `Resolve-DnsName <name>` |
+| Test one port | `nmap -p 22 <host>` | `Test-NetConnection <host> -Port 22` |
+| Listening ports | `ss -tln` | `Get-NetTCPConnection -State Listen` |
+| Remote shell | `ssh user@host` | `ssh user@host` |
+
+The Bash scripts do not support Windows yet.
+
 ## Development
 
 Install the tools with `sudo apt install make bats shellcheck`.
 
 ```bash
 make lint   # ShellCheck
-make test   # Bats test suite
+make test   # Bats and Python tests
 ```
 
 The tests replace `ip`, `ping`, `nmcli`, `dig` and `curl` with the fakes in

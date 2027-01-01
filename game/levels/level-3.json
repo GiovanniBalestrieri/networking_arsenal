@@ -1,0 +1,519 @@
+{
+  "number": 3,
+  "title": "Larger networks",
+  "intro": "Two routers now connect four local networks, two with cables and two with Wi-Fi. Your laptop is on the Wi-Fi of router A. Two Raspberry Pi servers stand behind router B, and one of them cannot be reached.",
+  "outro": "You mapped an unknown network, repaired a route and handled an overload. Network engineers do this work when they take over a site or answer an incident. You have finished the course, so draw your own network next.",
+  "lecture": "courses/level-3/README.md",
+  "start": "laptop",
+  "networks": {
+    "lan-a": "192.168.10.0/24",
+    "wifi-a": "192.168.11.0/24",
+    "lan-b": "192.168.20.0/24",
+    "wifi-b": "192.168.21.0/24",
+    "backbone": "10.0.0.0/30",
+    "wan": "203.0.113.0/24"
+  },
+  "dns": {
+    "router-a": "192.168.11.1",
+    "router-b": "10.0.0.2",
+    "laptop": "192.168.11.50",
+    "desktop": "192.168.10.20",
+    "web-pi": "192.168.20.30",
+    "sensor-pi": "192.168.21.60",
+    "learn.example": "203.0.113.80"
+  },
+  "hosts": {
+    "internet": {
+      "label": "Internet",
+      "kind": "internet",
+      "x": 600,
+      "y": 60,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "wan",
+          "ip": "203.0.113.1"
+        }
+      ],
+      "extra_ips": [
+        "8.8.8.8",
+        "1.1.1.1",
+        "203.0.113.80"
+      ],
+      "services": {
+        "80": {
+          "name": "http",
+          "version": "nginx 1.24.0",
+          "unit": "nginx",
+          "pages": {
+            "/": {
+              "status": 200,
+              "body": "<h1>Learn networking</h1>\n"
+            }
+          }
+        }
+      }
+    },
+    "router-a": {
+      "label": "Router A",
+      "kind": "router",
+      "x": 330,
+      "y": 190,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "backbone",
+          "ip": "10.0.0.1"
+        },
+        {
+          "name": "eth1",
+          "net": "lan-a",
+          "ip": "192.168.10.1"
+        },
+        {
+          "name": "wlan0",
+          "net": "wifi-a",
+          "ip": "192.168.11.1"
+        },
+        {
+          "name": "eth2",
+          "net": "wan",
+          "ip": "203.0.113.10"
+        }
+      ],
+      "gateway": "203.0.113.1",
+      "routes": [
+        {
+          "to": "192.168.20.0/24",
+          "via": "10.0.0.2"
+        }
+      ],
+      "forward": true,
+      "nat": true,
+      "services": {
+        "22": {
+          "name": "ssh",
+          "version": "OpenSSH 9.6p1 Ubuntu",
+          "unit": "ssh"
+        },
+        "53": {
+          "name": "dns",
+          "version": "dnsmasq 2.90",
+          "unit": "dnsmasq"
+        }
+      }
+    },
+    "router-b": {
+      "label": "Router B",
+      "kind": "router",
+      "x": 870,
+      "y": 190,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "backbone",
+          "ip": "10.0.0.2"
+        },
+        {
+          "name": "eth1",
+          "net": "lan-b",
+          "ip": "192.168.20.1"
+        },
+        {
+          "name": "wlan0",
+          "net": "wifi-b",
+          "ip": "192.168.21.1"
+        }
+      ],
+      "gateway": "10.0.0.1",
+      "forward": true,
+      "services": {
+        "22": {
+          "name": "ssh",
+          "version": "OpenSSH 9.6p1 Ubuntu",
+          "unit": "ssh"
+        }
+      }
+    },
+    "switch-a": {
+      "label": "Switch A",
+      "kind": "switch",
+      "x": 170,
+      "y": 350
+    },
+    "wifi-a": {
+      "label": "Wi-Fi A",
+      "kind": "switch",
+      "x": 450,
+      "y": 350
+    },
+    "switch-b": {
+      "label": "Switch B",
+      "kind": "switch",
+      "x": 750,
+      "y": 350
+    },
+    "wifi-b": {
+      "label": "Wi-Fi B",
+      "kind": "switch",
+      "x": 1030,
+      "y": 350
+    },
+    "desktop": {
+      "label": "Desktop",
+      "kind": "pc",
+      "x": 170,
+      "y": 510,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "lan-a",
+          "ip": "192.168.10.20"
+        }
+      ],
+      "gateway": "192.168.10.1",
+      "services": {
+        "22": {
+          "name": "ssh",
+          "version": "OpenSSH 9.6p1 Ubuntu",
+          "unit": "ssh"
+        }
+      }
+    },
+    "laptop": {
+      "label": "Laptop",
+      "kind": "pc",
+      "x": 450,
+      "y": 510,
+      "ifaces": [
+        {
+          "name": "wlan0",
+          "net": "wifi-a",
+          "ip": "192.168.11.50"
+        }
+      ],
+      "gateway": "192.168.11.1"
+    },
+    "web-pi": {
+      "label": "RPi web",
+      "kind": "server",
+      "x": 750,
+      "y": 510,
+      "ifaces": [
+        {
+          "name": "eth0",
+          "net": "lan-b",
+          "ip": "192.168.20.30"
+        }
+      ],
+      "gateway": "192.168.20.1",
+      "services": {
+        "22": {
+          "name": "ssh",
+          "version": "OpenSSH 9.6p1 Ubuntu",
+          "unit": "ssh"
+        },
+        "80": {
+          "name": "http",
+          "version": "nginx 1.24.0",
+          "unit": "nginx",
+          "pages": {
+            "/": {
+              "status": 200,
+              "body": "<h1>Greenhouse dashboard</h1>\n"
+            }
+          }
+        }
+      }
+    },
+    "sensor-pi": {
+      "label": "RPi sensor",
+      "kind": "server",
+      "x": 1030,
+      "y": 510,
+      "ifaces": [
+        {
+          "name": "wlan0",
+          "net": "wifi-b",
+          "ip": "192.168.21.60"
+        }
+      ],
+      "gateway": "192.168.21.1",
+      "services": {
+        "22": {
+          "name": "ssh",
+          "version": "OpenSSH 9.6p1 Ubuntu",
+          "unit": "ssh"
+        }
+      }
+    }
+  },
+  "links": [
+    [
+      "internet",
+      "router-a"
+    ],
+    [
+      "router-a",
+      "router-b"
+    ],
+    [
+      "router-a",
+      "switch-a"
+    ],
+    [
+      "router-a",
+      "wifi-a"
+    ],
+    [
+      "router-b",
+      "switch-b"
+    ],
+    [
+      "router-b",
+      "wifi-b"
+    ],
+    [
+      "switch-a",
+      "desktop"
+    ],
+    [
+      "wifi-a",
+      "laptop",
+      "wifi"
+    ],
+    [
+      "switch-b",
+      "web-pi"
+    ],
+    [
+      "wifi-b",
+      "sensor-pi",
+      "wifi"
+    ]
+  ],
+  "missions": [
+    {
+      "title": "Find your network",
+      "task": "You are on the laptop. Which network is it in? Write the network with its prefix length, in the form 192.0.2.0/24.",
+      "hint": "Run: ip route. The line without the word default starts with your network.",
+      "explain": "With /24, the first three numbers name the network and the last one names the machine. Any address that starts differently is behind a router.",
+      "check": {
+        "type": "answer",
+        "accept": "192\\.168\\.11\\.0(/24)?"
+      },
+      "solution": [
+        "ip route",
+        "answer 192.168.11.0/24"
+      ]
+    },
+    {
+      "title": "Find your router",
+      "task": "Which address does the laptop use as its gateway?",
+      "hint": "Run: ip route. Read the line that starts with default.",
+      "explain": "This is the address of router A on the Wi-Fi network. A router has one address in every network it connects.",
+      "check": {
+        "type": "answer",
+        "accept": "192\\.168\\.11\\.1"
+      },
+      "solution": [
+        "ip route",
+        "answer 192.168.11.1"
+      ]
+    },
+    {
+      "title": "Trace the path",
+      "task": "The web Pi has the address 192.168.20.30. How many routers does a packet from the laptop cross to get there?",
+      "hint": "Run: traceroute 192.168.20.30. The last line is the Pi itself, so do not count it.",
+      "explain": "Each line before the last is one router that passed the packet on. Here they are router A and router B.",
+      "check": {
+        "type": "answer",
+        "accept": "(2|two)( routers)?"
+      },
+      "solution": [
+        "traceroute 192.168.20.30",
+        "answer 2"
+      ]
+    },
+    {
+      "title": "Map the far network",
+      "task": "From the laptop, scan 192.168.20.0/24 behind router B. One address answers besides the web Pi. Which one?",
+      "hint": "Run: nmap -sn followed by the network.",
+      "explain": "This is router B's address in that network, and the gateway of the web Pi. Write down such findings, because they become your network map.",
+      "check": {
+        "type": "answer",
+        "accept": "192\\.168\\.20\\.1(/24)?"
+      },
+      "solution": [
+        "nmap -sn 192.168.20.0/24",
+        "answer 192.168.20.1"
+      ]
+    },
+    {
+      "title": "Identify the web server",
+      "task": "Find out which program serves web pages on the web Pi. What is its name?",
+      "hint": "Run: nmap -sV 192.168.20.30. Read the version column of the http line.",
+      "explain": "The option -sV asks each open port which program answers. You need the name and version to check whether it still gets security updates.",
+      "check": {
+        "type": "answer",
+        "accept": "nginx([ /]1\\.24(\\.0)?)?"
+      },
+      "solution": [
+        "nmap -sV 192.168.20.30",
+        "answer nginx"
+      ]
+    },
+    {
+      "title": "Find the lost packets",
+      "task": "The sensor Pi, 192.168.21.60, does not answer. Trace the path from the laptop. Which is the last address that answers?",
+      "hint": "Run: traceroute 192.168.21.60. Stars mean that nobody answered.",
+      "explain": "That address belongs to the internet provider, but the Pi is behind router B. Router A has no route to 192.168.21.0/24, so it used its default route.",
+      "check": {
+        "type": "answer",
+        "accept": "203\\.0\\.113\\.1"
+      },
+      "solution": [
+        "traceroute 192.168.21.60",
+        "answer 203.0.113.1"
+      ]
+    },
+    {
+      "title": "Add the missing route",
+      "task": "Log in to router A at 192.168.11.1 as student. Add a route to 192.168.21.0/24 through router B, whose address on the link is 10.0.0.2. Then show the routing table.",
+      "hint": "On router A, use sudo ip route add with the network, the word via and the next router. Then run: ip route",
+      "explain": "Router A now has a more specific route than the default, and the most specific route wins. Router B needs no change, because it already sends replies to router A.",
+      "check": {
+        "type": "command",
+        "line": "\\bip\\b.*\\br(oute)?\\b",
+        "output": "192\\.168\\.21\\.0/24 via 10\\.0\\.0\\.2",
+        "host": "router-a"
+      },
+      "solution": [
+        "ssh student@192.168.11.1",
+        "sudo ip route add 192.168.21.0/24 via 10.0.0.2",
+        "ip route"
+      ]
+    },
+    {
+      "title": "Confirm the route",
+      "task": "Type exit to return to the laptop. Show that the sensor Pi answers now.",
+      "hint": "Run: ping -c 3 192.168.21.60",
+      "explain": "The reply proves that both directions work. Test from the machine that had the problem, not from the router you changed.",
+      "check": {
+        "type": "command",
+        "line": "\\bping\\b.*(192\\.168\\.21\\.60|sensor-pi)",
+        "output": "(?<!\\d)0% packet loss",
+        "host": "laptop"
+      },
+      "solution": [
+        "exit",
+        "ping -c 3 192.168.21.60"
+      ]
+    },
+    {
+      "title": "Overload the web Pi",
+      "task": "See what an overload looks like. From the laptop, start the simulated load test against 192.168.20.30. Then try to open its web page.",
+      "hint": "Run: loadtest 192.168.20.30. Then run: curl http://192.168.20.30/",
+      "explain": "The server is busy with other requests, so yours gets no answer in time. Load test only machines you own, because the same traffic against others is an attack.",
+      "check": {
+        "type": "command",
+        "line": "\\bcurl\\b.*(192\\.168\\.20\\.30|web-pi)",
+        "output": "(?i)timed? ?out",
+        "host": "laptop"
+      },
+      "solution": [
+        "loadtest 192.168.20.30",
+        "curl http://192.168.20.30/"
+      ]
+    },
+    {
+      "title": "Find the source",
+      "task": "Log in to the web Pi and list its open connections. Which address do most of them come from?",
+      "hint": "Run: ssh student@192.168.20.30. Then run: ss -tn and read the peer column.",
+      "explain": "Many connections from one address point to a single client, which you can limit or block. Many different addresses point to a distributed attack or to a popular page.",
+      "check": {
+        "type": "answer",
+        "accept": "192\\.168\\.11\\.50|(the )?laptop"
+      },
+      "solution": [
+        "ssh student@192.168.20.30",
+        "ss -tn",
+        "answer 192.168.11.50"
+      ]
+    },
+    {
+      "title": "Recover",
+      "task": "Type exit to return to the laptop. Stop the load test, then show that the web page opens again.",
+      "hint": "Run: loadtest stop. Then use curl on the web Pi again.",
+      "explain": "The page returned without a restart, so the cause was the load and not a broken service. Write down the time, the source and what you changed.",
+      "check": {
+        "type": "command",
+        "line": "\\bcurl\\b.*(192\\.168\\.20\\.30|web-pi)",
+        "output": "Greenhouse dashboard",
+        "host": "laptop"
+      },
+      "solution": [
+        "exit",
+        "loadtest stop",
+        "curl http://192.168.20.30/"
+      ]
+    },
+    {
+      "title": "Limit one client",
+      "task": "One client must not be able to fill the web Pi again. What do you change in nginx?",
+      "hint": "Normal visitors must still get in, including several people behind one address.",
+      "explain": "A limit per client stops one source from using the whole server. Set it well above normal use, because an office often shares one address.",
+      "check": {
+        "type": "choice",
+        "options": [
+          "Raise the timeouts for slow clients, because every request then gets an answer",
+          "Limit requests and connections per client address, because one source can then use only a small share",
+          "Set one total limit for all visitors together, because it treats every client the same",
+          "Hide the nginx version, because clients cannot overload a server they do not know"
+        ],
+        "accept": "b"
+      },
+      "solution": [
+        "answer b"
+      ]
+    },
+    {
+      "title": "Separate the networks",
+      "task": "Guests will use the Wi-Fi too. You want trouble on a guest's laptop to stay away from the servers. What do you do?",
+      "hint": "Which option puts something that checks traffic between guests and servers?",
+      "explain": "Traffic between networks passes a router, where firewall rules can refuse it. Inside one network, machines reach each other directly.",
+      "check": {
+        "type": "choice",
+        "options": [
+          "Give guests addresses from a reserved part of the server network, because you can then recognise them",
+          "Hide the Wi-Fi name, because guests then connect only when you help them",
+          "Connect the servers by cable and keep one network, because Wi-Fi devices cannot reach wired ones",
+          "Put guests in their own network and block it from the servers at the router, because all traffic must pass there"
+        ],
+        "accept": "d"
+      },
+      "solution": [
+        "answer d"
+      ]
+    },
+    {
+      "title": "Extend the Wi-Fi",
+      "task": "A far room has weak Wi-Fi. Laptops there must stay in the same network as the others. You have a spare Wi-Fi router and a cable. How do you set it up?",
+      "hint": "Which setting adds coverage without adding a network?",
+      "explain": "An access point passes traffic into the existing network, so addresses and rules stay the same. A second router with NAT creates another network and blocks connections coming in.",
+      "check": {
+        "type": "choice",
+        "options": [
+          "As an access point, because it extends the existing network and the main router still gives out the addresses",
+          "As a second router with NAT, because two routers share the work and the network stays one",
+          "As a router with the same Wi-Fi name, because the same name makes it the same network",
+          "As a router with the same address as the main one, because laptops then find either of them"
+        ],
+        "accept": "a"
+      },
+      "solution": [
+        "answer a"
+      ]
+    }
+  ]
+}
