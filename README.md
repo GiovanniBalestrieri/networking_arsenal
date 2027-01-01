@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/header.svg" alt="NETWORKING ARSENAL in neon figlet letters over a synthwave sunset with palm trees" width="100%">
+</p>
+
 # networking_arsenal
 
 [![CI](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml)
