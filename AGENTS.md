@@ -53,6 +53,12 @@ Run both before each commit.
 - Each mission has a `solution` that the tests play.
 - Tasks do not reveal the answer, and hints name the command.
 
+## Translation rules
+
+- English is the source. Lessons have an Italian copy, `README.it.md`, next to them.
+- Change both languages in the same pull request, including `game/levels/it/`.
+- Keep commands, addresses and file names unchanged.
+
 ## Public repository
 
 - Never commit names of people, companies, clients or sites, real MAC or public

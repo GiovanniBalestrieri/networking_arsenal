@@ -1,5 +1,7 @@
 # Level 1: Your first network
 
+**English** | [Italiano](README.it.md)
+
 ![A laptop and a desktop connect through a switch to a router and the internet](../../assets/level-1.svg)
 
 ## Lecture

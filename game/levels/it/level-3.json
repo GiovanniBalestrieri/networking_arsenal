@@ -1,0 +1,113 @@
+{
+  "title": "Reti più grandi",
+  "lecture": "courses/level-3/README.it.md",
+  "intro": "Ora due router collegano quattro reti locali, due via cavo e due Wi-Fi. Il tuo portatile è sul Wi-Fi del router A. Dietro il router B ci sono due server Raspberry Pi, e uno dei due è irraggiungibile.",
+  "outro": "Hai mappato una rete sconosciuta, riparato una rotta e gestito un sovraccarico. I tecnici di rete fanno questo lavoro quando prendono in carico una sede o rispondono a un incidente. Hai finito il corso: adesso disegna la tua rete.",
+  "labels": {"laptop": "Portatile", "desktop": "Computer fisso", "web-pi": "RPi web", "sensor-pi": "RPi sensore"},
+  "missions": [
+    {
+      "title": "Trova la tua rete",
+      "task": "Sei sul portatile. In quale rete si trova? Scrivi la rete con la lunghezza del prefisso, nella forma 192.0.2.0/24.",
+      "hint": "Esegui: ip route. La riga senza la parola default inizia con la tua rete.",
+      "explain": "Con /24 i primi tre numeri indicano la rete e l'ultimo indica la macchina. Ogni indirizzo che inizia in modo diverso sta dietro un router."
+    },
+    {
+      "title": "Trova il tuo router",
+      "task": "Quale indirizzo usa il portatile come gateway?",
+      "hint": "Esegui: ip route. Leggi la riga che inizia con default.",
+      "explain": "È l'indirizzo del router A nella rete Wi-Fi. Un router ha un indirizzo in ogni rete che collega."
+    },
+    {
+      "title": "Segui il percorso",
+      "task": "Il Pi web ha l'indirizzo 192.168.20.30. Quanti router attraversa un pacchetto dal portatile per arrivarci?",
+      "hint": "Esegui: traceroute 192.168.20.30. L'ultima riga è il Pi stesso, quindi non contarla.",
+      "explain": "Ogni riga prima dell'ultima è un router che ha inoltrato il pacchetto. Qui sono il router A e il router B.",
+      "accept_also": "due( router)?|2 router"
+    },
+    {
+      "title": "Mappa la rete lontana",
+      "task": "Dal portatile, scansiona 192.168.20.0/24 dietro il router B. Oltre al Pi web risponde un altro indirizzo. Quale?",
+      "hint": "Esegui: nmap -sn seguito dalla rete.",
+      "explain": "È l'indirizzo del router B in quella rete, cioè il gateway del Pi web. Annota queste scoperte: diventano la mappa della tua rete."
+    },
+    {
+      "title": "Identifica il server web",
+      "task": "Scopri quale programma serve le pagine sul Pi web. Come si chiama?",
+      "hint": "Esegui: nmap -sV 192.168.20.30. Leggi la colonna della versione nella riga http.",
+      "explain": "L'opzione -sV chiede a ogni porta aperta quale programma risponde. Nome e versione servono per controllare se riceve ancora aggiornamenti di sicurezza."
+    },
+    {
+      "title": "Trova i pacchetti persi",
+      "task": "Il Pi sensore, 192.168.21.60, non risponde. Segui il percorso dal portatile. Qual è l'ultimo indirizzo che risponde?",
+      "hint": "Esegui: traceroute 192.168.21.60. Gli asterischi indicano che nessuno ha risposto.",
+      "explain": "Quell'indirizzo è del provider internet, ma il Pi sta dietro il router B. Il router A non ha una rotta per 192.168.21.0/24, quindi ha usato quella predefinita."
+    },
+    {
+      "title": "Aggiungi la rotta mancante",
+      "task": "Accedi come student al router A, 192.168.11.1. Aggiungi una rotta per 192.168.21.0/24 attraverso il router B, che sul collegamento ha l'indirizzo 10.0.0.2. Poi mostra la tabella di routing.",
+      "hint": "Sul router A usa sudo ip route add con la rete, la parola via e il router successivo. Poi esegui: ip route",
+      "explain": "Ora il router A ha una rotta più specifica di quella predefinita, e vince sempre la più specifica. Il router B non va modificato, perché manda già le risposte al router A."
+    },
+    {
+      "title": "Conferma la rotta",
+      "task": "Scrivi exit per tornare al portatile. Dimostra che ora il Pi sensore risponde.",
+      "hint": "Esegui: ping -c 3 192.168.21.60",
+      "explain": "La risposta dimostra che funzionano entrambe le direzioni. Fai la prova dalla macchina che aveva il problema, non dal router che hai modificato."
+    },
+    {
+      "title": "Sovraccarica il Pi web",
+      "task": "Guarda com'è fatto un sovraccarico. Dal portatile, avvia il test di carico simulato verso 192.168.20.30. Poi prova ad aprire la sua pagina web.",
+      "hint": "Esegui: loadtest 192.168.20.30. Poi esegui: curl http://192.168.20.30/",
+      "explain": "Il server è occupato da altre richieste, quindi la tua non riceve risposta in tempo. Fai test di carico solo sulle tue macchine: lo stesso traffico verso altri è un attacco."
+    },
+    {
+      "title": "Trova l'origine",
+      "task": "Accedi al Pi web ed elenca le connessioni aperte. Da quale indirizzo arriva la maggior parte?",
+      "hint": "Esegui: ssh student@192.168.20.30. Poi esegui: ss -tn e leggi la colonna Peer.",
+      "explain": "Molte connessioni da un solo indirizzo indicano un unico client, che puoi limitare o bloccare. Molti indirizzi diversi indicano un attacco distribuito o una pagina molto visitata.",
+      "accept_also": "(il |dal )?portatile|(il |dal )laptop"
+    },
+    {
+      "title": "Ripristina",
+      "task": "Scrivi exit per tornare al portatile. Ferma il test di carico, poi dimostra che la pagina web si apre di nuovo.",
+      "hint": "Esegui: loadtest stop. Poi usa di nuovo curl verso il Pi web.",
+      "explain": "La pagina è tornata senza riavviare nulla, quindi la causa era il carico e non un servizio guasto. Annota l'ora, l'origine e che cosa hai cambiato."
+    },
+    {
+      "title": "Limita un singolo client",
+      "task": "Un solo client non deve più poter occupare tutto il Pi web. Che cosa cambi in nginx?",
+      "hint": "I visitatori normali devono poter entrare, anche quando più persone condividono un indirizzo.",
+      "explain": "Un limite per client impedisce a una sola origine di usare tutto il server. Impostalo ben sopra l'uso normale, perché spesso un ufficio condivide un solo indirizzo.",
+      "options": [
+        "Aumentare i timeout per i client lenti, perché così ogni richiesta riceve una risposta",
+        "Limitare richieste e connessioni per ogni indirizzo, perché così una sola origine può usare solo una piccola parte",
+        "Impostare un unico limite totale per tutti i visitatori, perché tratta ogni client allo stesso modo",
+        "Nascondere la versione di nginx, perché i client non possono sovraccaricare un server che non conoscono"
+      ]
+    },
+    {
+      "title": "Separa le reti",
+      "task": "Anche gli ospiti useranno il Wi-Fi. Vuoi che un problema sul portatile di un ospite resti lontano dai server. Che cosa fai?",
+      "hint": "Quale opzione mette un controllo sul traffico tra ospiti e server?",
+      "explain": "Il traffico tra reti diverse passa da un router, dove le regole del firewall possono rifiutarlo. Dentro la stessa rete le macchine si raggiungono direttamente.",
+      "options": [
+        "Dare agli ospiti indirizzi presi da una parte riservata della rete dei server, perché così li riconosci",
+        "Nascondere il nome del Wi-Fi, perché così gli ospiti si collegano solo con il tuo aiuto",
+        "Collegare i server via cavo e tenere una sola rete, perché i dispositivi Wi-Fi non raggiungono quelli cablati",
+        "Mettere gli ospiti in una rete separata e bloccarla verso i server sul router, perché tutto il traffico deve passare da lì"
+      ]
+    },
+    {
+      "title": "Estendi il Wi-Fi",
+      "task": "In una stanza lontana il Wi-Fi è debole. I portatili di quella stanza devono restare nella stessa rete degli altri. Hai un router Wi-Fi di riserva e un cavo. Come lo configuri?",
+      "hint": "Quale impostazione aggiunge copertura senza aggiungere una rete?",
+      "explain": "Un access point porta il traffico nella rete esistente, quindi indirizzi e regole restano gli stessi. Un secondo router con NAT crea un'altra rete e blocca le connessioni in entrata.",
+      "options": [
+        "Come access point, perché estende la rete esistente e gli indirizzi li assegna ancora il router principale",
+        "Come secondo router con NAT, perché due router si dividono il lavoro e la rete resta una sola",
+        "Come router con lo stesso nome Wi-Fi, perché lo stesso nome lo rende la stessa rete",
+        "Come router con lo stesso indirizzo di quello principale, perché così i portatili trovano l'uno o l'altro"
+      ]
+    }
+  ]
+}

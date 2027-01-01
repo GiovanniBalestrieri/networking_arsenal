@@ -1,5 +1,7 @@
 # Courses
 
+**English** | [Italiano](README.it.md)
+
 Learn networking on Ubuntu Linux, one level at a time. Each level has a network
 diagram, a short lecture, commands to try and exercises with answers.
 

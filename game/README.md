@@ -21,13 +21,16 @@ It needs Python 3.10 or later and no other packages.
 | `cli.py` | Terminal front end and local web server |
 | `web/` | Browser front end, which runs the same `engine.py` through Pyodide |
 | `levels/level-N.json` | Machines and missions of each level |
+| `levels/it/level-N.json` | Italian texts of each level |
 
 ## Engine interface
 
 `engine.py` performs no file, network or process access, so it runs in a browser.
 
 ```python
-game = Game(levels, save=None)  # levels: list of parsed level files, in order
+game = Game(levels, save=None, lang="en", texts=None)
+                                # levels: parsed level files, in order
+                                # texts: parsed translations, same order
 game.input(line) -> str         # one typed line: a game word or a shell command
 game.status() -> dict           # see below
 game.state -> dict              # JSON-safe; pass it back as save to resume
@@ -73,6 +76,24 @@ start.
 `sudo` works as a prefix. Unknown commands print a short message that points to
 `help`. Packets follow the addresses and routes of each machine in both
 directions, so a missing route breaks a connection as it would in a real network.
+
+## Languages
+
+The game runs in English and Italian. Simulated commands answer in English, as on
+most servers.
+
+- Terminal: `--lang it`, else `$ARSENAL_LANG`, else the system language.
+- Browser: the button in the header, else `?lang=it` in the address, else the
+  browser's language. To embed the Italian game, use `/game/web/?lang=it`.
+
+Progress does not depend on the language. To add one:
+
+1. Copy `levels/it/` to `levels/<code>/` and translate the texts. Keep the
+   missions and options in the same order. `accept_also` adds answers that
+   learners may type in that language.
+2. Add the messages to `MESSAGES` in `engine.py`, `TEXT` in `cli.py` and
+   `TRANSLATIONS` in `web/app.js`.
+3. Run `make test`, which plays every level in each language.
 
 ## Publish the browser version
 

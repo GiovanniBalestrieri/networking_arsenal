@@ -1,5 +1,7 @@
 # Security level 3: Survive an overload
 
+**English** | [Italiano](README.it.md)
+
 ![Requests from many clients fill a server; limits at the proxy keep it available](../../assets/overload.svg)
 
 **Situation:** your website stops responding. The server is on and nothing was

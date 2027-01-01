@@ -1,0 +1,101 @@
+{
+  "title": "La tua prima rete",
+  "lecture": "courses/level-1/README.it.md",
+  "intro": "Sei davanti a un portatile in una piccola rete domestica. Un router la collega a internet e in un'altra stanza c'è un computer fisso. Scopri com'è fatta la rete, poi lavora sul computer fisso senza alzarti dalla sedia.",
+  "outro": "Hai controllato una connessione passo per passo e hai lavorato su una macchina remota. I tecnici dell'assistenza seguono ogni giorno lo stesso ordine: indirizzo, gateway, internet, nomi. Ora ti aspettano due server.",
+  "labels": {"laptop": "Portatile", "desktop": "Computer fisso"},
+  "missions": [
+    {
+      "title": "Trova il tuo indirizzo",
+      "task": "Sei sul portatile (laptop). Quale indirizzo IPv4 ha la sua scheda di rete?",
+      "hint": "Esegui: ip addr. Cerca la riga che inizia con inet sotto la scheda eth0.",
+      "explain": "Ogni macchina ha bisogno di un indirizzo, così le risposte sanno dove arrivare. L'indirizzo 127.0.0.1 indica sempre la macchina stessa, quindi non conta."
+    },
+    {
+      "title": "Trova l'uscita",
+      "task": "Il traffico verso le altre reti esce da un solo indirizzo, il gateway. Qual è il gateway del portatile?",
+      "hint": "Esegui: ip route. Leggi la riga che inizia con default.",
+      "explain": "Il portatile raggiunge la propria rete direttamente. Manda tutto il resto al gateway, cioè al router."
+    },
+    {
+      "title": "Raggiungi internet",
+      "task": "Verifica se i pacchetti arrivano su internet e tornano indietro. Usa l'indirizzo pubblico 8.8.8.8.",
+      "hint": "Esegui: ping -c 3 seguito dall'indirizzo.",
+      "explain": "Ogni risposta dimostra che il cavo, il tuo indirizzo, il gateway e il provider funzionano. Con un indirizzo non serve cercare un nome, quindi questa prova lascia fuori il DNS."
+    },
+    {
+      "title": "Cerca un nome",
+      "task": "Le persone usano i nomi, ma i pacchetti hanno bisogno di indirizzi. Quale indirizzo corrisponde a learn.example?",
+      "hint": "Esegui: dig +short seguito dal nome.",
+      "explain": "Il DNS trasforma un nome in un indirizzo. Il browser fa questa ricerca prima di aprire un sito."
+    },
+    {
+      "title": "Interpreta un guasto",
+      "task": "Su un altro computer il ping verso 8.8.8.8 funziona, ma nessun sito si apre per nome. Che cosa controlli adesso?",
+      "hint": "Confronta le ultime due missioni. Quale usava un indirizzo e quale un nome?",
+      "explain": "Il ping dimostra che il percorso verso internet funziona. Resta solo il passaggio dal nome all'indirizzo: controlla quale server DNS usa il computer e se risponde.",
+      "options": [
+        "Il cavo di rete, perché i siti richiedono un collegamento più veloce del ping",
+        "L'indirizzo del gateway, perché il computer non riesce a uscire dalla sua rete",
+        "L'impostazione del server DNS, perché i nomi non vengono trasformati in indirizzi",
+        "Il servizio SSH, perché cifra la connessione con i siti"
+      ]
+    },
+    {
+      "title": "Trova il computer fisso",
+      "task": "Scansiona la tua rete, 192.168.1.0/24. A quale indirizzo si trova il computer fisso (desktop)?",
+      "hint": "Esegui: nmap -sn seguito dalla rete. Conosci già il portatile e il router.",
+      "explain": "La scansione chiede a ogni indirizzo della rete se c'è una macchina. Scansiona solo le reti che possiedi o che hai il permesso di testare."
+    },
+    {
+      "title": "Fai controllare a uno script",
+      "task": "Esegui nosudo-debug.sh sul portatile e leggi il rapporto. Lo script prova il gateway, 8.8.8.8 e un altro indirizzo internet. Quale?",
+      "hint": "Esegui: nosudo-debug.sh. Leggi la parte Reachability, cioè raggiungibilità.",
+      "explain": "Lo script ripete i controlli che hai fatto a mano. Due indirizzi internet sono meglio di uno, perché un singolo server può essere spento anche se la connessione funziona."
+    },
+    {
+      "title": "Trova la porta di SSH",
+      "task": "SSH ti permette di lavorare su un'altra macchina. Scansiona il computer fisso. Su quale porta è in attesa SSH?",
+      "hint": "Esegui: nmap desktop. Leggi la riga con il servizio ssh.",
+      "explain": "L'indirizzo sceglie la macchina e la porta sceglie il programma. Una porta aperta indica che un programma attende connessioni.",
+      "accept_also": "porta 22(/tcp)?"
+    },
+    {
+      "title": "Accedi al computer fisso",
+      "task": "Dal portatile, apri una shell sul computer fisso. Il tuo nome utente è student.",
+      "hint": "Esegui: ssh student@ seguito dal nome (desktop) o dall'indirizzo del computer fisso.",
+      "explain": "Ora il prompt mostra desktop, quindi i comandi vengono eseguiti lì. SSH cifra tutto ciò che passa tra le due macchine."
+    },
+    {
+      "title": "Crea una cartella di progetto",
+      "task": "Sul computer fisso, crea la cartella ~/projects/website. Poi sposta al suo interno ~/Downloads/index.html.",
+      "hint": "Usa mkdir -p per la cartella. Poi usa mv indicando prima il file e dopo la cartella.",
+      "explain": "L'opzione -p crea anche la cartella superiore, se manca. mv sposta il file, quindi in Downloads non resta una copia."
+    },
+    {
+      "title": "Scrivi una nota",
+      "task": "Sempre sul computer fisso, crea il file ~/projects/website/notes.txt. Deve contenere la parola backup.",
+      "hint": "Usa echo con il tuo testo, poi > e il percorso del file.",
+      "explain": "Il segno > manda l'output di un comando in un file e sostituisce quello che c'era. Per aggiungere una riga usa invece >>."
+    },
+    {
+      "title": "Individua il desktop remoto",
+      "task": "Scrivi exit per tornare al portatile. Il computer fisso condivide anche lo schermo con il desktop remoto (RDP). Quale porta usa?",
+      "hint": "Esegui di nuovo: nmap desktop. Guarda la porta che non è quella di SSH.",
+      "explain": "La porta 3389 è quella standard di RDP. nmap la indica come ms-wbt-server, un vecchio nome dello stesso servizio.",
+      "accept_also": "porta 3389(/tcp)?"
+    },
+    {
+      "title": "Lavora da fuori",
+      "task": "Vuoi usare il desktop remoto mentre sei in viaggio. Qual è il modo più sicuro per configurarlo?",
+      "hint": "Con ciascuna opzione, chi altro potrebbe raggiungere la schermata di accesso?",
+      "explain": "Chi attacca scansiona internet in cerca di desktop remoti e prova a indovinare le password. Una VPN ti fa entrare prima nella rete, così la porta resta nascosta a tutti gli altri.",
+      "options": [
+        "Inoltrare la porta 3389 sul router e scegliere una password lunga, perché basta una password robusta",
+        "Collegarti prima a una VPN di casa, perché così la porta resta chiusa verso internet",
+        "Inoltrare una porta diversa verso la 3389, perché gli scanner guardano solo la porta standard",
+        "Spegnere il firewall del computer fisso durante il viaggio, perché potrebbe bloccare l'indirizzo dell'hotel"
+      ]
+    }
+  ]
+}
