@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="Branching model" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect width="1200" height="560" rx="14" fill="#0f0529"/>
+<text x="30" y="88" fill="#7df9ff" font-size="19" text-anchor="start">main</text>
+<text x="30" y="108" fill="#c9bfe6" font-size="13" text-anchor="start">stable releases</text>
+<text x="30" y="188" fill="#ffe66d" font-size="19" text-anchor="start">release/*</text>
+<text x="30" y="208" fill="#c9bfe6" font-size="13" text-anchor="start">pre-releases</text>
+<text x="30" y="288" fill="#ff4fb4" font-size="19" text-anchor="start">develop</text>
+<text x="30" y="308" fill="#c9bfe6" font-size="13" text-anchor="start">rolling development</text>
+<text x="30" y="388" fill="#b388ff" font-size="19" text-anchor="start">feature/*</text>
+<text x="30" y="408" fill="#c9bfe6" font-size="13" text-anchor="start">one per change</text>
+<text x="30" y="478" fill="#5ce6a5" font-size="19" text-anchor="start">feature/*</text>
+<text x="30" y="498" fill="#c9bfe6" font-size="13" text-anchor="start">kept after merge</text>
+<path d="M240 90H1160" stroke="#7df9ff" stroke-width="5" fill="none" />
+<path d="M290 290H1160" stroke="#ff4fb4" stroke-width="5" fill="none" />
+<path d="M350 390H500" stroke="#b388ff" stroke-width="5" fill="none" />
+<path d="M500 390H1160" stroke="#b388ff" stroke-width="5" fill="none" stroke-dasharray="3 9" opacity=".6"/>
+<path d="M440 480H620" stroke="#5ce6a5" stroke-width="5" fill="none" />
+<path d="M620 480H1160" stroke="#5ce6a5" stroke-width="5" fill="none" stroke-dasharray="3 9" opacity=".6"/>
+<path d="M730 190H900" stroke="#ffe66d" stroke-width="5" fill="none" />
+<path d="M900 190H1160" stroke="#ffe66d" stroke-width="5" fill="none" stroke-dasharray="3 9" opacity=".6"/>
+<path d="M240 90C270.0 90 270.0 290 300 290" stroke="#ff4fb4" stroke-width="3.5" fill="none"/>
+<path d="M310 290C340.0 290 340.0 390 370 390" stroke="#b388ff" stroke-width="3.5" fill="none"/>
+<path d="M500 390C530.0 390 530.0 290 560 290" stroke="#b388ff" stroke-width="3.5" fill="none"/>
+<path d="M400 290C435.0 290 435.0 480 470 480" stroke="#5ce6a5" stroke-width="3.5" fill="none"/>
+<path d="M620 480C650.0 480 650.0 290 680 290" stroke="#5ce6a5" stroke-width="3.5" fill="none"/>
+<path d="M690 290C720.0 290 720.0 190 750 190" stroke="#ffe66d" stroke-width="3.5" fill="none"/>
+<path d="M900 190C930.0 190 930.0 90 960 90" stroke="#ffe66d" stroke-width="3.5" fill="none"/>
+<path d="M900 190C930.0 190 930.0 290 960 290" stroke="#ffe66d" stroke-width="3.5" fill="none"/>
+<circle cx="240" cy="90" r="10" fill="#0f0529" stroke="#7df9ff" stroke-width="5"/>
+<circle cx="960" cy="90" r="10" fill="#0f0529" stroke="#7df9ff" stroke-width="5"/>
+<circle cx="310" cy="290" r="10" fill="#0f0529" stroke="#ff4fb4" stroke-width="5"/>
+<circle cx="400" cy="290" r="10" fill="#0f0529" stroke="#ff4fb4" stroke-width="5"/>
+<circle cx="560" cy="290" r="10" fill="#0f0529" stroke="#ff4fb4" stroke-width="5"/>
+<circle cx="680" cy="290" r="10" fill="#0f0529" stroke="#ff4fb4" stroke-width="5"/>
+<circle cx="960" cy="290" r="10" fill="#0f0529" stroke="#ff4fb4" stroke-width="5"/>
+<circle cx="1080" cy="290" r="10" fill="#0f0529" stroke="#ff4fb4" stroke-width="5"/>
+<circle cx="370" cy="390" r="10" fill="#0f0529" stroke="#b388ff" stroke-width="5"/>
+<circle cx="435" cy="390" r="10" fill="#0f0529" stroke="#b388ff" stroke-width="5"/>
+<circle cx="500" cy="390" r="10" fill="#0f0529" stroke="#b388ff" stroke-width="5"/>
+<circle cx="470" cy="480" r="10" fill="#0f0529" stroke="#5ce6a5" stroke-width="5"/>
+<circle cx="545" cy="480" r="10" fill="#0f0529" stroke="#5ce6a5" stroke-width="5"/>
+<circle cx="620" cy="480" r="10" fill="#0f0529" stroke="#5ce6a5" stroke-width="5"/>
+<circle cx="750" cy="190" r="10" fill="#0f0529" stroke="#ffe66d" stroke-width="5"/>
+<circle cx="825" cy="190" r="10" fill="#0f0529" stroke="#ffe66d" stroke-width="5"/>
+<circle cx="900" cy="190" r="10" fill="#0f0529" stroke="#ffe66d" stroke-width="5"/>
+<rect x="923.0" y="45" width="74" height="25" rx="5" fill="#7df9ff"/>
+<text x="960" y="62" fill="#0f0529" font-size="14" text-anchor="middle">v1.0.0</text>
+<rect x="690.5" y="145" width="119" height="25" rx="5" fill="#ffe66d"/>
+<text x="750" y="162" fill="#0f0529" font-size="14" text-anchor="middle">v1.0.0-rc.1</text>
+<rect x="840.5" y="145" width="119" height="25" rx="5" fill="#ffe66d"/>
+<text x="900" y="162" fill="#0f0529" font-size="14" text-anchor="middle">v1.0.0-rc.2</text>
+<text x="30" y="540" fill="#c9bfe6" font-size="13" text-anchor="start">Solid: active work.  Dotted: merged branch, kept in the repository.</text>
+</svg>

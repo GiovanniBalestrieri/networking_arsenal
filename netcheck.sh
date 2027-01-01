@@ -32,7 +32,7 @@ need ping; need curl; need dig
 TMP="netcheck-$$" OLD='' TEMP_ACTIVE=0 IP='' GW='' SPEED=''
 # Delete the temporary profile and reactivate the one that was in use.
 # Runs on exit, including after Ctrl+C.
-# shellcheck disable=SC2329  # called by the trap below
+# shellcheck disable=SC2317,SC2329  # called by the trap below
 restore() {
   ((TEMP_ACTIVE)) || return
   TEMP_ACTIVE=0
