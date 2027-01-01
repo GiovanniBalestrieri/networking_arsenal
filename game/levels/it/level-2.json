@@ -1,0 +1,108 @@
+{
+  "title": "I server",
+  "lecture": "courses/level-2/README.it.md",
+  "intro": "Un piccolo negozio online funziona su due server. Il frontend mostra le pagine e il backend gestisce gli ordini. I clienti dicono che gli ordini non si caricano. Trova il guasto, riparalo e poi rendi i server più difficili da attaccare.",
+  "outro": "Hai seguito una richiesta attraverso due server, riparato un servizio e chiuso una porta rischiosa. Gli amministratori di sistema fanno così quando arriva un allarme: provano, leggono il log, riparano e confermano. Ora lavorerai su più reti.",
+  "labels": {"laptop": "Portatile"},
+  "missions": [
+    {
+      "title": "Apri il negozio",
+      "task": "Sei sul portatile. Apri dalla riga di comando la pagina iniziale del server chiamato frontend.",
+      "hint": "Esegui: curl http:// seguito dal nome del server.",
+      "explain": "curl scarica una pagina come fa un browser, ma mostra la risposta grezza. La pagina è arrivata, quindi il frontend e il suo server web funzionano."
+    },
+    {
+      "title": "Osserva l'errore",
+      "task": "Gli ordini arrivano dal percorso /api/orders sul frontend. Quale codice di stato HTTP ottieni?",
+      "hint": "Esegui: curl -i con l'indirizzo del frontend e il percorso. Il codice è nella prima riga.",
+      "explain": "502 significa Bad Gateway. Il frontend ha ricevuto la richiesta, ma non ha avuto una risposta valida dal server che sta dietro."
+    },
+    {
+      "title": "Trova la macchina guasta",
+      "task": "Il frontend passa /api/orders alla porta 8000 del backend, percorso /orders. Interroga direttamente ciascun server. Quale macchina ha il guasto?",
+      "hint": "Esegui: curl http://backend:8000/orders. Confronta il risultato con la pagina iniziale del frontend.",
+      "explain": "Connection refused (connessione rifiutata) significa che la macchina ha risposto, ma nessun programma ascolta su quella porta. La macchina è accesa, quindi controlla il suo servizio.",
+      "accept_also": "(il )?(server )?(di )?backend"
+    },
+    {
+      "title": "Raggiungi il guasto",
+      "task": "Accedi alla macchina guasta. Il tuo nome utente è student.",
+      "hint": "Esegui: ssh student@ seguito dal nome della macchina.",
+      "explain": "Log e servizi appartengono a una macchina precisa. Per leggerli e ripararli ti serve una shell su quella macchina."
+    },
+    {
+      "title": "Leggi il log",
+      "task": "Sul backend gli ordini sono gestiti da un servizio chiamato api. Controlla il suo stato, poi leggi il log. Quale risorsa si è esaurita sulla macchina?",
+      "hint": "Esegui: systemctl status api. Poi esegui: journalctl -u api",
+      "explain": "Il sistema ha fermato il programma per proteggere la macchina: era finita la memoria. Leggi il log prima di riavviare, perché la causa ti dice se il guasto tornerà.",
+      "accept_also": "((la|era|è|finita) )*memoria( ram)?( finita| esaurita)?|la ram"
+    },
+    {
+      "title": "Ripara il servizio",
+      "task": "Sempre sul backend, rimetti in funzione il servizio api.",
+      "hint": "Usa sudo systemctl con la parola restart e il nome del servizio.",
+      "explain": "systemctl controlla i servizi di un server Ubuntu. Il riavvio rimette in funzione il negozio, ma una vera squadra cercherebbe anche perché la memoria è finita."
+    },
+    {
+      "title": "Conferma la riparazione",
+      "task": "Scrivi exit per tornare al portatile. Dimostra che gli ordini si caricano attraverso il frontend, come li vedrebbe un cliente.",
+      "hint": "Esegui di nuovo il comando curl per /api/orders sul frontend.",
+      "explain": "Un servizio attivo non significa ancora che il negozio funzioni. Prova tutto il percorso dal lato del cliente prima di dichiarare risolto il guasto."
+    },
+    {
+      "title": "Trova il servizio rischioso",
+      "task": "Ora cerca i punti deboli. Dal portatile, scansiona il frontend e il backend. Una porta aperta appartiene a un servizio che invia le password senza cifrarle. Quale porta?",
+      "hint": "Esegui nmap una volta per ogni server. Per ogni servizio chiediti se è un vecchio modo di accedere.",
+      "explain": "Telnet invia tutto come testo in chiaro, quindi chiunque si trovi sul percorso può leggere la password. SSH fa lo stesso lavoro, ma con la cifratura.",
+      "accept_also": "porta 23(/tcp)?"
+    },
+    {
+      "title": "Chiudi la porta",
+      "task": "Accedi al server che esegue il servizio rischioso e fermalo. Il servizio ha lo stesso nome che hai visto nella scansione.",
+      "hint": "Prima usa ssh. Poi esegui sudo systemctl stop con il nome del servizio.",
+      "explain": "Un servizio fermo non può essere attaccato. Su un server vero lo si rimuove anche, così non riparte dopo un riavvio."
+    },
+    {
+      "title": "Trova chi prova le password",
+      "task": "Resta sul frontend. Il file /var/log/auth.log registra ogni accesso. Quale indirizzo ha più accessi falliti?",
+      "hint": "Tieni le righe con \"Failed password\" usando grep. Estrai gli indirizzi con grep -oE 'from [0-9.]+'. Poi usa sort, uniq -c e sort -rn.",
+      "explain": "uniq -c conta le righe uguali consecutive, quindi sort va usato prima. Conta solo gli accessi falliti: l'indirizzo più attivo potrebbe essere un collega che accede correttamente."
+    },
+    {
+      "title": "Ferma i tentativi",
+      "task": "Vuoi rendere inutile provare le password su SSH. Che cosa cambi, e in quale ordine?",
+      "hint": "Che cosa ti succede se il nuovo metodo di accesso non funziona?",
+      "explain": "Nessuno può indovinare una chiave. Provala prima: se le password sono disattivate e la chiave non funziona, resti chiuso fuori.",
+      "options": [
+        "Disattivare prima l'accesso con password e poi creare una chiave, perché così il rischio sparisce prima",
+        "Spostare SSH su un'altra porta e tenere le password, perché chi attacca non può trovare la nuova porta",
+        "Chiedere password più lunghe e permettere l'accesso a root, perché un solo account robusto è più facile da sorvegliare",
+        "Configurare l'accesso con chiave, provarlo in un secondo terminale e poi disattivare le password, perché una chiave non si può indovinare"
+      ]
+    },
+    {
+      "title": "Scegli la regola predefinita del firewall",
+      "task": "Stai configurando il firewall sul backend. Che cosa deve fare con le connessioni in entrata che nessuna regola menziona?",
+      "hint": "Pensa a un programma che qualcuno installerà il mese prossimo.",
+      "explain": "Se la regola predefinita è rifiutare, un servizio nuovo o dimenticato resta privato. Poi apri solo ciò che serve, per esempio la porta 8000 per il frontend.",
+      "options": [
+        "Rifiutarle, perché così i nuovi programmi restano privati finché non decidi tu",
+        "Accettarle e bloccare gli indirizzi noti come pericolosi, perché l'elenco copre la maggior parte degli attacchi",
+        "Accettarle solo da internet, perché la rete locale è il rischio maggiore",
+        "Accettarle e scriverle in un log, perché puoi bloccarle dopo un attacco"
+      ]
+    },
+    {
+      "title": "Gestisci i recidivi",
+      "task": "Fail2ban blocca un indirizzo per un'ora dopo alcuni accessi falliti. Lo stesso indirizzo torna dopo ogni blocco. Che cosa cambi?",
+      "hint": "Cerca l'opzione che ricorda i blocchi precedenti.",
+      "explain": "La jail recidive legge il log di Fail2ban e trova gli indirizzi già bloccati più volte. Li blocca molto più a lungo, mentre chi sbaglia a digitare aspetta poco.",
+      "options": [
+        "Bloccare per sempre ogni indirizzo dopo un solo accesso fallito, perché gli utenti veri non sbagliano",
+        "Aumentare il numero di errori ammessi, perché con meno blocchi il log è più leggibile",
+        "Attivare la jail recidive, perché blocca più a lungo gli indirizzi che continuano a tornare",
+        "Riavviare Fail2ban ogni ora, perché così rilegge il log dall'inizio"
+      ]
+    }
+  ]
+}

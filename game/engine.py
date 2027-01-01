@@ -6,7 +6,7 @@ Standard library only, with no file, network, process or clock access, so the
 same file runs in a terminal and in a browser through Pyodide. Every machine,
 packet and file exists in memory.
 
-    game = Game(levels, save=None)
+    game = Game(levels, save=None, lang="en", texts=None)
     print(game.input("ip addr"))
     game.status(), game.state, game.level
 """
@@ -73,6 +73,99 @@ Shell commands, as on Linux:
   Arsenal  nosudo-debug.sh, netcheck.sh, lan-scan.sh
 
 The network is simulated in memory. Nothing you type reaches a real machine."""
+
+
+HELP_IT = """Parole del gioco:
+  mission          mostra la missione attuale
+  hint             mostra un suggerimento
+  answer TESTO     risponde a una domanda; per una scelta, answer b
+  map              elenca le macchine e le reti di questo livello
+  level N          va al livello N; level da solo elenca i livelli
+  reset            ricomincia questo livello
+  help             mostra questo testo
+
+Comandi della shell, come su Linux:
+  Guarda   ip addr, ip route, ip neigh, ip link (anche con -br), hostname [-I], whoami, ss -tln, ss -tn
+  Prova    ping [-c N], traceroute, dig [+short], curl [-i], nmap [-p PORTE] [-sn] [-sV]
+  File     pwd, ls [-l] [-a], cd, mkdir [-p], touch, cp, mv, rm, cat, echo, head, tail
+  Testo    grep [-i -v -c -o -E], sort [-n -r], uniq [-c], wc -l, con |, >, >>, ; e &&
+  Remoto   ssh [utente@]HOST, exit
+  Server   systemctl status|start|stop|restart SERVIZIO, journalctl -u SERVIZIO
+  Rotte    sudo ip route add RETE via INDIRIZZO
+  Carico   loadtest HOST, loadtest stop
+  Arsenal  nosudo-debug.sh, netcheck.sh, lan-scan.sh
+
+I comandi rispondono in inglese, come sulla maggior parte dei server.
+La rete è simulata in memoria. Nulla di ciò che scrivi raggiunge una macchina vera."""
+
+MESSAGES = {
+    "en": {
+        "crash": "The game could not run that line ({error}). Type help for the commands.",
+        "level_head": "Level {n}: {title}",
+        "help_line": "Type help for the commands.",
+        "too_long": "That line is too long. The game reads up to {n} characters.",
+        "complete": "Level {n} is complete. {next}",
+        "mission": "Mission {n}/{total}: {title}",
+        "answer_letter": "Answer with: answer LETTER",
+        "answer_text": "Answer with: answer TEXT",
+        "passed": "PASSED: mission {n}/{total}, {title}",
+        "congrats": "CONGRATS! LEVEL {n} PASSED",
+        "all_passed": "You passed every level of the course. Well done.",
+        "next": "Next: level {n}, {title}. Type: level {n}",
+        "still_open": "Level {n}, {title}, is not passed yet. Type: level {n}",
+        "hint": "Hint: {text}",
+        "no_hint": "Read the task again and try the commands in help.",
+        "no_answer": "This mission passes through what you do in the shell, not through an answer. Type mission to read it again.",
+        "empty_answer": "Type answer followed by your answer.",
+        "empty_choice": "Type answer followed by a letter, for example: answer b",
+        "wrong": "Not quite. Try again, or type hint.",
+        "networks": "Networks:",
+        "machines": "Machines:",
+        "links": "Links:",
+        "no_address": "no address",
+        "hidden": "address hidden until you pass the level",
+        "here": "  <- you are here",
+        "levels": "Levels:",
+        "mark_passed": "passed",
+        "mark_open": "open",
+        "current": "  <- current",
+        "level_number": "Type: level NUMBER",
+        "no_level": "There is no level {n}. Levels: {levels}.",
+    },
+    "it": {
+        "crash": "Il gioco non è riuscito a eseguire questa riga ({error}). Scrivi help per i comandi.",
+        "level_head": "Livello {n}: {title}",
+        "help_line": "Scrivi help per i comandi.",
+        "too_long": "La riga è troppo lunga. Il gioco legge fino a {n} caratteri.",
+        "complete": "Il livello {n} è completo. {next}",
+        "mission": "Missione {n}/{total}: {title}",
+        "answer_letter": "Rispondi con: answer LETTERA",
+        "answer_text": "Rispondi con: answer TESTO",
+        "passed": "SUPERATA: missione {n}/{total}, {title}",
+        "congrats": "COMPLIMENTI! LIVELLO {n} SUPERATO",
+        "all_passed": "Hai superato tutti i livelli del corso. Ottimo lavoro.",
+        "next": "Prossimo: livello {n}, {title}. Scrivi: level {n}",
+        "still_open": "Il livello {n}, {title}, non è ancora superato. Scrivi: level {n}",
+        "hint": "Suggerimento: {text}",
+        "no_hint": "Rileggi la missione e prova i comandi elencati in help.",
+        "no_answer": "Questa missione si supera con i comandi nella shell, non con una risposta. Scrivi mission per rileggerla.",
+        "empty_answer": "Scrivi answer seguito dalla tua risposta.",
+        "empty_choice": "Scrivi answer seguito da una lettera, per esempio: answer b",
+        "wrong": "Non ancora. Riprova, oppure scrivi hint.",
+        "networks": "Reti:",
+        "machines": "Macchine:",
+        "links": "Collegamenti:",
+        "no_address": "nessun indirizzo",
+        "hidden": "indirizzo nascosto finché non superi il livello",
+        "here": "  <- sei qui",
+        "levels": "Livelli:",
+        "mark_passed": "superato",
+        "mark_open": "aperto",
+        "current": "  <- attuale",
+        "level_number": "Scrivi: level NUMERO",
+        "no_level": "Il livello {n} non esiste. Livelli: {levels}.",
+    },
+}
 
 
 class ShellError(Exception):
@@ -2026,9 +2119,33 @@ class Shell:
 # ---------------------------------------------------------------- the game
 
 
+def translate(level, text):
+    """Return a copy of a level with the texts of a translation file in it."""
+    level = dict(level)
+    for key in ("title", "intro", "outro", "lecture"):
+        level[key] = text.get(key, level.get(key, ""))
+    labels = text.get("labels") or {}
+    level["hosts"] = {name: {**host, "label": labels.get(name, host.get("label", name))}
+                      for name, host in level["hosts"].items()}
+    missions = []
+    for mission, words in zip(level["missions"], text["missions"], strict=True):
+        check = dict(mission["check"])
+        if "options" in words:
+            check["options"] = words["options"]
+        if "accept_also" in words:
+            check["accept"] = f"(?:{check['accept']})|(?:{words['accept_also']})"
+        missions.append({**mission, **{k: words[k] for k in ("title", "task", "hint", "explain")}, "check": check})
+    level["missions"] = missions
+    return level
+
+
 class Game:
-    def __init__(self, levels, save=None):
+    def __init__(self, levels, save=None, lang="en", texts=None):
+        """texts holds one translation per level, in the same order."""
+        self.lang = lang if lang in MESSAGES else "en"
         self.levels = [dict(level) for level in levels or []]
+        if texts:
+            self.levels = [translate(a, b) for a, b in zip(self.levels, texts, strict=True)]
         if not self.levels:
             raise ValueError("no levels to play")
         self.numbers = [int(level.get("number", k + 1)) for k, level in enumerate(self.levels)]
@@ -2036,6 +2153,9 @@ class Game:
         self._start(0)
         if save is not None:
             self._resume(save)
+
+    def _say(self, key, **values):
+        return MESSAGES[self.lang][key].format(**values)
 
     # ---- public interface
 
@@ -2069,14 +2189,14 @@ class Game:
         try:
             return self._input(line)
         except Exception as exc:  # the learner must never see a traceback
-            return f"The game could not run that line ({type(exc).__name__}). Type help for the commands."
+            return self._say("crash", error=type(exc).__name__)
 
     def welcome(self):
         """Text for the start of a session: level intro and current mission."""
         level = self.level
-        head = f"Level {self.numbers[self.index]}: {level.get('title', '')}"
+        head = self._say("level_head", n=self.numbers[self.index], title=level.get("title", ""))
         return "\n\n".join(x for x in (head, level.get("intro", ""), self._mission_text(),
-                                       "Type help for the commands.") if x)
+                                       self._say("help_line")) if x)
 
     # ---- level and save handling
 
@@ -2123,7 +2243,7 @@ class Game:
         if not line:
             return ""
         if len(line) > MAX_LINE:
-            return f"That line is too long. The game reads up to {MAX_LINE} characters."
+            return self._say("too_long", n=MAX_LINE)
         word, _, rest = line.partition(" ")
         if word.lower() in GAME_WORDS:
             return getattr(self, "_w_" + word.lower())(rest.strip())
@@ -2199,23 +2319,23 @@ class Game:
     def _mission_text(self):
         mission = self._current()
         if mission is None:
-            return f"Level {self.numbers[self.index]} is complete. {self._next_level()}"
+            return self._say("complete", n=self.numbers[self.index], next=self._next_level())
         check = mission.get("check") or {}
-        lines = [f"Mission {self.mission_index + 1}/{len(self.missions)}: {mission.get('title', '')}",
+        lines = [self._say("mission", n=self.mission_index + 1, total=len(self.missions), title=mission.get("title", "")),
                  mission.get("task", "")]
         options = check.get("options") or []
         for letter, option in zip("abcdefghijklmnopqrstuvwxyz", options):
             lines.append(f"  {letter}) {option}")
         if check.get("type") == "choice":
-            lines.append("Answer with: answer LETTER")
+            lines.append(self._say("answer_letter"))
         elif check.get("type") == "answer":
-            lines.append("Answer with: answer TEXT")
+            lines.append(self._say("answer_text"))
         return "\n".join(line for line in lines if line)
 
     def _pass(self):
         mission = self._current()
         number = self.mission_index + 1
-        parts = [f"PASSED: mission {number}/{len(self.missions)}, {mission.get('title', '')}"]
+        parts = [self._say("passed", n=number, total=len(self.missions), title=mission.get("title", ""))]
         if mission.get("explain"):
             parts[0] += "\n" + mission["explain"]
         self.mission_index += 1
@@ -2225,7 +2345,7 @@ class Game:
         level_number = self.numbers[self.index]
         if level_number not in self.passed:
             self.passed = sorted(self.passed + [level_number])
-        parts.append(f"CONGRATS! LEVEL {level_number} PASSED")
+        parts.append(self._say("congrats", n=level_number))
         if self.level.get("outro"):
             parts.append(self.level["outro"])
         parts.append(self._next_level())
@@ -2234,20 +2354,19 @@ class Game:
     def _next_level(self):
         todo = [k for k, n in enumerate(self.numbers) if n not in self.passed]
         if not todo:
-            return "You passed every level of the course. Well done."
+            return self._say("all_passed")
         after = [k for k in todo if k > self.index]
         if after:
             k = after[0]
-            return f"Next: level {self.numbers[k]}, {self.levels[k].get('title', '')}. Type: level {self.numbers[k]}"
+            return self._say("next", n=self.numbers[k], title=self.levels[k].get("title", ""))
         # Past the last level: point back to the lowest level still open.
         k = min(todo, key=lambda j: self.numbers[j])
-        return (f"Level {self.numbers[k]}, {self.levels[k].get('title', '')}, is not passed yet. "
-                f"Type: level {self.numbers[k]}")
+        return self._say("still_open", n=self.numbers[k], title=self.levels[k].get("title", ""))
 
     # ---- game words
 
     def _w_help(self, rest):
-        return HELP
+        return HELP_IT if self.lang == "it" else HELP
 
     def _w_mission(self, rest):
         return self._mission_text()
@@ -2257,7 +2376,7 @@ class Game:
         if mission is None:
             return self._mission_text()
         self.hinted.add(self.mission_index)
-        return "Hint: " + (mission.get("hint") or "Read the task again and try the commands in help.")
+        return self._say("hint", text=mission.get("hint") or self._say("no_hint"))
 
     def _w_answer(self, rest):
         mission = self._current()
@@ -2266,10 +2385,10 @@ class Game:
         check = mission.get("check") or {}
         kind = check.get("type")
         if kind not in ("answer", "choice"):
-            return "This mission passes through what you do in the shell, not through an answer. Type mission to read it again."
+            return self._say("no_answer")
         text = rest.strip().strip("'\"").strip()
         if not text:
-            return "Type answer followed by your answer." if kind == "answer" else "Type answer followed by a letter, for example: answer b"
+            return self._say("empty_answer" if kind == "answer" else "empty_choice")
         if kind == "answer":
             ok = self._fullmatch(check.get("accept", ""), text)
         else:
@@ -2281,7 +2400,7 @@ class Game:
         if ok:
             return self._pass()
         self.mistakes += 1
-        return "Not quite. Try again, or type hint."
+        return self._say("wrong")
 
     @staticmethod
     def _fullmatch(pattern, text):
@@ -2291,39 +2410,39 @@ class Game:
             return False
 
     def _w_map(self, rest):
-        level, lines = self.level, [f"Level {self.numbers[self.index]}: {self.level.get('title', '')}", ""]
+        level, lines = self.level, [self._say("level_head", n=self.numbers[self.index], title=self.level.get("title", "")), ""]
         # Addresses are the answer to several missions, so they stay hidden until the end.
         known = self.numbers[self.index] in self.passed
         nets = level.get("networks") or {}
         if nets and known:
-            lines.append("Networks:")
+            lines.append(self._say("networks"))
             lines += [f"  {name:<12} {cidr}" for name, cidr in nets.items()]
             lines.append("")
-        lines.append("Machines:")
+        lines.append(self._say("machines"))
         for name, host in self.world.hosts.items():
-            ips = ", ".join(f"{i.name} {i.ip}/{i.network.prefixlen}" for i in host.ifaces) or "no address"
+            ips = ", ".join(f"{i.name} {i.ip}/{i.network.prefixlen}" for i in host.ifaces) or self._say("no_address")
             if host.ifaces and not known:
-                ips = "address hidden until you pass the level"
-            here = "  <- you are here" if name == self.shell.sess["host"] else ""
+                ips = self._say("hidden")
+            here = self._say("here") if name == self.shell.sess["host"] else ""
             lines.append(f"  {host.label} ({name}, {host.kind}): {ips}{here}")
         links = level.get("links") or []
         if links:
-            lines += ["", "Links:"]
+            lines += ["", self._say("links")]
             lines += [f"  {a} - {b}{' (Wi-Fi)' if extra else ''}" for a, b, *extra in links]
         return "\n".join(lines)
 
     def _w_level(self, rest):
         if not rest:
-            lines = ["Levels:"]
+            lines = [self._say("levels")]
             for k, level in enumerate(self.levels):
-                mark = "passed" if self.numbers[k] in self.passed else "open"
-                here = "  <- current" if k == self.index else ""
+                mark = self._say("mark_passed" if self.numbers[k] in self.passed else "mark_open")
+                here = self._say("current") if k == self.index else ""
                 lines.append(f"  {self.numbers[k]}. {level.get('title', '')} ({mark}){here}")
-            lines.append("Type: level NUMBER")
+            lines.append(self._say("level_number"))
             return "\n".join(lines)
         number = _count(rest.split()[0], None)
         if number not in self.numbers:
-            return f"There is no level {rest.split()[0]}. Levels: {', '.join(map(str, self.numbers))}."
+            return self._say("no_level", n=rest.split()[0], levels=", ".join(map(str, self.numbers)))
         passed = self.passed
         self._start(self.numbers.index(number))
         self.passed = passed

@@ -8,6 +8,7 @@ const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 // curl -s <PYODIDE_URL>pyodide.js | openssl dgst -sha384 -binary | base64
 const PYODIDE_HASH = "sha384-0Tw0jFeRF+UzB1HbzjzDi5ZNMyMclQPHmYkEquv9V+lAj/rZBHxu1c35Uq28kDPo";
 const LEVEL_FILES = [1, 2, 3].map((n) => `../levels/level-${n}.json`);
+const textFile = (lang, n) => `../levels/${lang}/level-${n}.json`;
 // The lectures sit outside game/, so a copy of game/ alone does not have them.
 const LECTURE_BASE = "https://github.com/GiovanniBalestrieri/networking_arsenal/blob/main/";
 const SAVE_KEY = "networking-arsenal-game";
@@ -15,51 +16,110 @@ const MAX_OUTPUT_BLOCKS = 400;
 const MAP_WIDTH = 1200;
 const MAP_HEIGHT = 620;
 
-const STRINGS = {
-  pageTitle: "Networking Arsenal: the game",
-  title: "NETWORKING ARSENAL",
-  loading: "Loading Python and the simulated network",
-  loadingSlow: "The first visit downloads several megabytes. Later visits start from the browser cache.",
-  failTitle: "The game could not start",
-  failCdn: "The browser could not load Python from cdn.jsdelivr.net. Check the connection or any content blocker, then try again. You can also play without a browser. Run this in a terminal, in the folder of the project:",
-  failFiles: "The browser could not load the game files. They need a web server and do not work from a file:// address. Run this in a terminal, in the folder of the project:",
-  failEngine: "The game engine stopped with an error. You can play in a terminal instead. Run this in the folder of the project:",
-  retry: "Try again",
-  levelsLabel: "Levels",
-  level: (n) => `Level ${n}`,
-  levelName: (n, title, passed) => `Level ${n}: ${title}${passed ? ", passed" : ""}`,
-  progress: (done, total) => `${done} of ${total} missions`,
-  missionCount: (level, title, n, total) => `Level ${level}: ${title} / mission ${n} of ${total}`,
-  levelDone: (level, title) => `Level ${level}: ${title}`,
-  allDone: "All missions done",
-  congrats: (level) => `Congratulations! Level ${level} passed`,
-  courseDone: "Congratulations! You passed every level",
-  next: (level) => `Start level ${level}`,
-  answerLabel: "Your answer",
-  send: "Send",
-  hint: "Hint",
-  lecture: "Read the lecture",
-  reset: "Reset",
-  resetAsk: "Restart this level from its first mission? The network goes back to its starting state.",
-  resetYes: "Restart level",
-  switchAsk: (level) => `Open level ${level}? Your missions in the current level start again when you come back.`,
-  switchYes: (level) => `Open level ${level}`,
-  cancel: "Cancel",
-  terminal: "Terminal",
-  terminalHelp: "Type help for the commands. Up and Down: earlier commands. Ctrl+L: clear.",
-  run: "Run",
-  resumed: "Welcome back. The game continues from your last command.",
-  damagedSave: "The saved game could not be read, so the game starts again.",
-  crashed: (detail) => `The game engine could not run this line: ${detail}`,
-  map: "Network map",
-  mapHelp: "Find the addresses with commands. The map shows them once you pass the level.",
-  legend: "Solid line: cable. Dotted line: Wi-Fi.",
-  here: "YOU ARE HERE",
-  hereLabel: "you are logged in here",
-  noAddress: "no address",
-  hiddenAddress: "address hidden until you pass the level",
-  machine: (label, addresses) => `${label}: ${addresses}`,
+const TRANSLATIONS = {
+  en: {
+    pageTitle: "Networking Arsenal: the game",
+    title: "NETWORKING ARSENAL",
+    loading: "Loading Python and the simulated network",
+    loadingSlow: "The first visit downloads several megabytes. Later visits start from the browser cache.",
+    failTitle: "The game could not start",
+    failCdn: "The browser could not load Python from cdn.jsdelivr.net. Check the connection or any content blocker, then try again. You can also play without a browser. Run this in a terminal, in the folder of the project:",
+    failFiles: "The browser could not load the game files. They need a web server and do not work from a file:// address. Run this in a terminal, in the folder of the project:",
+    failEngine: "The game engine stopped with an error. You can play in a terminal instead. Run this in the folder of the project:",
+    retry: "Try again",
+    levelsLabel: "Levels",
+    level: (n) => `Level ${n}`,
+    levelName: (n, title, passed) => `Level ${n}: ${title}${passed ? ", passed" : ""}`,
+    progress: (done, total) => `${done} of ${total} missions`,
+    missionCount: (level, title, n, total) => `Level ${level}: ${title} / mission ${n} of ${total}`,
+    levelDone: (level, title) => `Level ${level}: ${title}`,
+    allDone: "All missions done",
+    congrats: (level) => `Congratulations! Level ${level} passed`,
+    courseDone: "Congratulations! You passed every level",
+    next: (level) => `Start level ${level}`,
+    answerLabel: "Your answer",
+    send: "Send",
+    hint: "Hint",
+    lecture: "Read the lecture",
+    reset: "Reset",
+    resetAsk: "Restart this level from its first mission? The network goes back to its starting state.",
+    resetYes: "Restart level",
+    switchAsk: (level) => `Open level ${level}? Your missions in the current level start again when you come back.`,
+    switchYes: (level) => `Open level ${level}`,
+    cancel: "Cancel",
+    terminal: "Terminal",
+    terminalHelp: "Type help for the commands. Up and Down: earlier commands. Ctrl+L: clear.",
+    run: "Run",
+    resumed: "Welcome back. The game continues from your last command.",
+    damagedSave: "The saved game could not be read, so the game starts again.",
+    crashed: (detail) => `The game engine could not run this line: ${detail}`,
+    map: "Network map",
+    mapHelp: "Find the addresses with commands. The map shows them once you pass the level.",
+    legend: "Solid line: cable. Dotted line: Wi-Fi.",
+    here: "YOU ARE HERE",
+    hereLabel: "you are logged in here",
+    noAddress: "no address",
+    hiddenAddress: "address hidden until you pass the level",
+    machine: (label, addresses) => `${label}: ${addresses}`,
+    otherLanguage: "Italiano",
+  },
+  it: {
+    pageTitle: "Networking Arsenal: il gioco",
+    title: "NETWORKING ARSENAL",
+    loading: "Caricamento di Python e della rete simulata",
+    loadingSlow: "La prima visita scarica alcuni megabyte. Le visite successive partono dalla cache del browser.",
+    failTitle: "Il gioco non è partito",
+    failCdn: "Il browser non è riuscito a caricare Python da cdn.jsdelivr.net. Controlla la connessione o eventuali blocchi dei contenuti, poi riprova. Puoi anche giocare senza browser. Esegui questo comando in un terminale, nella cartella del progetto:",
+    failFiles: "Il browser non è riuscito a caricare i file del gioco. Serve un server web: non funzionano da un indirizzo file://. Esegui questo comando in un terminale, nella cartella del progetto:",
+    failEngine: "Il motore del gioco si è fermato per un errore. Puoi giocare in un terminale. Esegui questo comando nella cartella del progetto:",
+    retry: "Riprova",
+    levelsLabel: "Livelli",
+    level: (n) => `Livello ${n}`,
+    levelName: (n, title, passed) => `Livello ${n}: ${title}${passed ? ", superato" : ""}`,
+    progress: (done, total) => `${done} missioni su ${total}`,
+    missionCount: (level, title, n, total) => `Livello ${level}: ${title} / missione ${n} di ${total}`,
+    levelDone: (level, title) => `Livello ${level}: ${title}`,
+    allDone: "Missioni completate",
+    congrats: (level) => `Complimenti! Livello ${level} superato`,
+    courseDone: "Complimenti! Hai superato tutti i livelli",
+    next: (level) => `Inizia il livello ${level}`,
+    answerLabel: "La tua risposta",
+    send: "Invia",
+    hint: "Suggerimento",
+    lecture: "Leggi la lezione",
+    reset: "Ricomincia",
+    resetAsk: "Vuoi ricominciare questo livello dalla prima missione? La rete torna allo stato iniziale.",
+    resetYes: "Ricomincia il livello",
+    switchAsk: (level) => `Vuoi aprire il livello ${level}? Quando torni, le missioni del livello attuale ricominciano.`,
+    switchYes: (level) => `Apri il livello ${level}`,
+    cancel: "Annulla",
+    terminal: "Terminale",
+    terminalHelp: "Scrivi help per i comandi. Su e Giù: comandi precedenti. Ctrl+L: pulisci.",
+    run: "Esegui",
+    resumed: "Bentornato. Il gioco riprende dal tuo ultimo comando.",
+    damagedSave: "Il salvataggio non è leggibile, quindi il gioco ricomincia.",
+    crashed: (detail) => `Il motore del gioco non è riuscito a eseguire questa riga: ${detail}`,
+    map: "Mappa della rete",
+    mapHelp: "Trova gli indirizzi con i comandi. La mappa li mostra quando superi il livello.",
+    legend: "Linea continua: cavo. Linea tratteggiata: Wi-Fi.",
+    here: "SEI QUI",
+    hereLabel: "hai effettuato l'accesso qui",
+    noAddress: "nessun indirizzo",
+    hiddenAddress: "indirizzo nascosto finché non superi il livello",
+    machine: (label, addresses) => `${label}: ${addresses}`,
+    otherLanguage: "English",
+  },
 };
+
+const LANG = pickLanguage();
+const STRINGS = TRANSLATIONS[LANG];
+
+// ?lang= wins, so a page that embeds the game can choose the language.
+function pickLanguage() {
+  const asked = new URLSearchParams(location.search).get("lang");
+  const wanted = asked || navigator.language.slice(0, 2);
+  return Object.hasOwn(TRANSLATIONS, wanted) ? wanted : "en";
+}
 
 // JSON strings cross the border between Python and JavaScript, so there are no
 // proxies to destroy. view() leaves files, services and solutions out.
@@ -99,9 +159,9 @@ def _view(output=""):
         },
     })
 
-def _start(levels, save):
+def _start(levels, save, lang, texts):
     global _game
-    _game = Game(json.loads(levels), save=json.loads(save) if save else None)
+    _game = Game(json.loads(levels), save=json.loads(save) if save else None, lang=lang, texts=json.loads(texts))
     return _view()
 
 def _turn(line):
@@ -174,17 +234,17 @@ function callPython(name, ...args) {
   return JSON.parse(python.runPython(`${name}(*json.loads(_args))`));
 }
 
-function startGame(levels) {
+function startGame(levels, texts) {
   const save = storage.read();
   if (save) {
     try {
-      view = callPython("_start", levels, save);
+      view = callPython("_start", levels, save, LANG, texts);
       return STRINGS.resumed;
     } catch {
       storage.clear();
     }
   }
-  view = callPython("_start", levels, null);
+  view = callPython("_start", levels, null, LANG, texts);
   return save ? STRINGS.damagedSave : "";
 }
 
@@ -459,12 +519,13 @@ function recall(step) {
 }
 
 function fillStrings() {
+  document.documentElement.lang = LANG;
   document.title = STRINGS.pageTitle;
   const labels = {
     title: "title", "loading-text": "loading", "loading-slow": "loadingSlow", retry: "retry",
     reset: "reset", hint: "hint", lecture: "lecture", "answer-label": "answerLabel",
     "answer-send": "send", "terminal-title": "terminal", "terminal-help": "terminalHelp",
-    "command-send": "run", "map-title": "map", legend: "legend", "confirm-no": "cancel",
+    "command-send": "run", "map-title": "map", legend: "legend", "confirm-no": "cancel", language: "otherLanguage",
   };
   for (const [id, key] of Object.entries(labels)) $(id).textContent = STRINGS[key];
   $("levels").setAttribute("aria-label", STRINGS.levelsLabel);
@@ -511,16 +572,22 @@ function showFailure(error) {
 async function main() {
   fillStrings();
   $("retry").addEventListener("click", () => location.reload());
+  const other = LANG === "it" ? "en" : "it";
+  $("language").lang = other;
+  $("language").addEventListener("click", () => { location.search = `?lang=${other}`; });
   const slow = setTimeout(() => { $("loading-slow").hidden = false; }, 4000);
   try {
-    const files = Promise.all(["../engine.py", ...LEVEL_FILES].map(fetchText));
-    const [[engine, ...levelTexts], runtime] = await Promise.all([files, startPython()]);
+    const textFiles = LANG === "en" ? [] : LEVEL_FILES.map((_, index) => textFile(LANG, index + 1));
+    const files = Promise.all(["../engine.py", ...LEVEL_FILES, ...textFiles].map(fetchText));
+    const [[engine, ...json], runtime] = await Promise.all([files, startPython()]);
     python = runtime;
     python.FS.writeFile("engine.py", engine);
     python.runPython(BRIDGE);
-    const levels = levelTexts.map((text) => JSON.parse(text));
-    levelTitles = levels.map((level) => level.title);
-    const note = startGame(JSON.stringify(levels));
+    const parsed = json.map((text) => JSON.parse(text));
+    const levels = parsed.slice(0, LEVEL_FILES.length);
+    const texts = parsed.slice(LEVEL_FILES.length);
+    levelTitles = (texts.length ? texts : levels).map((level) => level.title);
+    const note = startGame(JSON.stringify(levels), JSON.stringify(texts));
 
     connectControls();
     $("loading").hidden = true;

@@ -509,7 +509,7 @@ class CliTest(unittest.TestCase):
         for level in levels():
             (folder / f"level-{level['number']}.json").write_text(json.dumps(level))
         self.save = Path(self.tmp.name) / "save" / "progress.json"
-        self.env = {**os.environ, "ARSENAL_SAVE": str(self.save), "ARSENAL_LEVELS": str(folder),
+        self.env = {**os.environ, "ARSENAL_LANG": "en", "ARSENAL_SAVE": str(self.save), "ARSENAL_LEVELS": str(folder),
                     "PYTHONDONTWRITEBYTECODE": "1"}
 
     def tearDown(self):
