@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Card detection, cable-watch.sh and the argument checks of the sudo scripts.
 
 setup() { load helper; common_setup; }

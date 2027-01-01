@@ -1,4 +1,7 @@
 # shellcheck shell=bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Build a healthy fake network. Each test then breaks one part of it.
 common_setup() {
   # Work on a copy so tests cannot touch the real logs/ directory.

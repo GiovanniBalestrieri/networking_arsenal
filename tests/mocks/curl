@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Fake curl(1). Prints MOCK_HTTP as the status code.
 echo "curl $*" >> "$CALLS"
 printf '%s' "$MOCK_HTTP"
