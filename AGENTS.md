@@ -25,6 +25,7 @@ Run both before each commit.
 
 ## Code rules
 
+- Put the SPDX and copyright lines at the top of each new script.
 - Start each script with its purpose, usage and exit codes.
 - Use the helpers in `lib/common.sh` for output and card detection.
 - Bind each probe to the wired card (`ping -I`, `curl --interface`). Otherwise

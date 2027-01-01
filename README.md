@@ -7,6 +7,7 @@
 [![CI](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml)
 [![Release workflow](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/release.yml/badge.svg)](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/GiovanniBalestrieri/networking_arsenal)](https://github.com/GiovanniBalestrieri/networking_arsenal/releases/latest)
+[![License: GPL v3 or later](https://img.shields.io/badge/license-GPLv3%2B-blue)](LICENSE)
 ![Bash](https://img.shields.io/badge/bash-5%2B-4EAA25?logo=gnubash&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platform-Kali%20%7C%20Debian%20%7C%20Ubuntu-557C94?logo=linux&logoColor=white)
 
@@ -20,6 +21,7 @@ wall socket for internet access.
 - [Agent skills and tools](#agent-skills-and-tools)
 - [Development](#development)
 - [Contributing](#contributing)
+- [License](#license)
 
 ## Quick start
 
@@ -223,6 +225,15 @@ Kali.
 from `develop` as `feature/<name>` and open your pull request there. Merged
 branches stay in the repository. [CONTRIBUTING.md](CONTRIBUTING.md) explains the
 workflow and the release steps.
+
+## License
+
+Copyright 2027 Giovanni Balestrieri and contributors. Created for
+[Pesco Innovation Hub](https://pescoinnovationhub.com).
+
+This project uses the [GNU General Public License v3.0](LICENSE) or later. You
+may use, change and sell it. If you distribute it, share the source under the
+same license and keep the credits in [NOTICE](NOTICE).
 
 ## Permitted use
 

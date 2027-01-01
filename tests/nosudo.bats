@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # nosudo-debug.sh must work for a normal user and leave the settings alone.
 
 setup() { load helper; common_setup; }

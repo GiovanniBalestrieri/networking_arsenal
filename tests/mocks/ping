@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Fake ping(8). Hosts listed in MOCK_ALIVE answer.
 echo "ping $*" >> "$CALLS"
 [[ " $MOCK_ALIVE " == *" ${!#} "* ]]

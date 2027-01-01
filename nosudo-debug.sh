@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
 #
 # Report on the wired network without sudo, a password or extra packages.
 # Needs only bash, ip and ping; nmcli adds the DHCP details when present.

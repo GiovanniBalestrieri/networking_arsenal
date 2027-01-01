@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # List devices on the wired network; sudo also shows MAC and manufacturer.
 # Usage: sudo ./lan-scan.sh [IFACE] [SUBNET]
 cd "$(dirname "$0")" || exit 64

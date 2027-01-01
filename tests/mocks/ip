@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Fake ip(8), driven by MOCK_IP, MOCK_GW and MOCK_MAC.
 case "$*" in
   *'addr show'*)     [[ -z $MOCK_IP ]] || echo "2: eth0    inet $MOCK_IP brd 192.168.1.255 scope global eth0" ;;

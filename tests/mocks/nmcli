@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Fake nmcli(1). Records calls; MOCK_DHCP=fail makes the temporary profile fail.
 echo "nmcli $*" >> "$CALLS"
 case "$*" in
