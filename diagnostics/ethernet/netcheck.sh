@@ -9,12 +9,12 @@
 #   1   no link               4   router reached, no internet
 #   2   no address            5   DNS or web problem
 #   64  usage or setup error
-cd "$(dirname "$0")" || exit 64
+cd "$(dirname "$0")/../.." || exit 64
 . lib/common.sh
 
 usage() {
   cat <<'U'
-Usage: ./netcheck.sh [-d] [-i IFACE] [-l LABEL]
+Usage: netcheck.sh [-d] [-i IFACE] [-l LABEL]
   -d  ask the network for an address (DHCP) with a temporary profile, then
       restore the previous one. Recommended when testing wall sockets.
   -i  interface (default: first wired card)

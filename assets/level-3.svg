@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-label="Two routers" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect width="1200" height="620" rx="14" fill="#0f0529"/>
+<rect x="40" y="270" width="260" height="310" rx="12" fill="#ffe66d" fill-opacity=".07" stroke="#ffe66d" stroke-opacity=".5" stroke-dasharray="6 6"/>
+<text x="54" y="568" fill="#ffe66d" font-size="14">192.168.10.0/24</text>
+<rect x="320" y="270" width="260" height="310" rx="12" fill="#7df9ff" fill-opacity=".07" stroke="#7df9ff" stroke-opacity=".5" stroke-dasharray="6 6"/>
+<text x="334" y="568" fill="#7df9ff" font-size="14">192.168.11.0/24</text>
+<rect x="620" y="270" width="260" height="310" rx="12" fill="#ffe66d" fill-opacity=".07" stroke="#ffe66d" stroke-opacity=".5" stroke-dasharray="6 6"/>
+<text x="634" y="568" fill="#ffe66d" font-size="14">192.168.20.0/24</text>
+<rect x="900" y="270" width="260" height="310" rx="12" fill="#7df9ff" fill-opacity=".07" stroke="#7df9ff" stroke-opacity=".5" stroke-dasharray="6 6"/>
+<text x="914" y="568" fill="#7df9ff" font-size="14">192.168.21.0/24</text>
+<path d="M600 60L330 190" stroke="#c9bfe6" stroke-width="3" />
+<path d="M330 190L870 190" stroke="#c9bfe6" stroke-width="3" />
+<text x="600.0" y="178.0" fill="#c9bfe6" font-size="13" text-anchor="middle">backbone 10.0.0.0/30</text>
+<path d="M330 190L170 350" stroke="#c9bfe6" stroke-width="3" />
+<path d="M330 190L450 350" stroke="#c9bfe6" stroke-width="3" />
+<path d="M870 190L750 350" stroke="#c9bfe6" stroke-width="3" />
+<path d="M870 190L1030 350" stroke="#c9bfe6" stroke-width="3" />
+<path d="M170 350L170 510" stroke="#c9bfe6" stroke-width="3" />
+<path d="M450 350L450 510" stroke="#c9bfe6" stroke-width="3" stroke-dasharray="4 8"/>
+<path d="M750 350L750 510" stroke="#c9bfe6" stroke-width="3" />
+<path d="M1030 350L1030 510" stroke="#c9bfe6" stroke-width="3" stroke-dasharray="4 8"/>
+<rect x="543.0" y="30" width="114.0" height="60" rx="9" fill="#1b0b3f" stroke="#7df9ff" stroke-width="2.5"/>
+<text x="600" y="56" fill="#7df9ff" font-size="17" text-anchor="middle">Internet</text>
+<text x="600" y="77" fill="#e9e2ff" font-size="13" text-anchor="middle">provider</text>
+<rect x="273.0" y="160" width="114.0" height="60" rx="9" fill="#1b0b3f" stroke="#ff4fb4" stroke-width="2.5"/>
+<text x="330" y="186" fill="#ff4fb4" font-size="17" text-anchor="middle">Router A</text>
+<text x="330" y="207" fill="#e9e2ff" font-size="13" text-anchor="middle">10.0.0.1</text>
+<rect x="813.0" y="160" width="114.0" height="60" rx="9" fill="#1b0b3f" stroke="#ff4fb4" stroke-width="2.5"/>
+<text x="870" y="186" fill="#ff4fb4" font-size="17" text-anchor="middle">Router B</text>
+<text x="870" y="207" fill="#e9e2ff" font-size="13" text-anchor="middle">10.0.0.2</text>
+<rect x="104.6" y="320" width="130.8" height="60" rx="9" fill="#1b0b3f" stroke="#ffe66d" stroke-width="2.5"/>
+<text x="170" y="346" fill="#ffe66d" font-size="17" text-anchor="middle">Switch</text>
+<text x="170" y="367" fill="#e9e2ff" font-size="13" text-anchor="middle">192.168.10.1</text>
+<rect x="384.6" y="320" width="130.8" height="60" rx="9" fill="#1b0b3f" stroke="#7df9ff" stroke-width="2.5"/>
+<text x="450" y="346" fill="#7df9ff" font-size="17" text-anchor="middle">Wi-Fi</text>
+<text x="450" y="367" fill="#e9e2ff" font-size="13" text-anchor="middle">192.168.11.1</text>
+<rect x="684.6" y="320" width="130.8" height="60" rx="9" fill="#1b0b3f" stroke="#ffe66d" stroke-width="2.5"/>
+<text x="750" y="346" fill="#ffe66d" font-size="17" text-anchor="middle">Switch</text>
+<text x="750" y="367" fill="#e9e2ff" font-size="13" text-anchor="middle">192.168.20.1</text>
+<rect x="964.6" y="320" width="130.8" height="60" rx="9" fill="#1b0b3f" stroke="#7df9ff" stroke-width="2.5"/>
+<text x="1030" y="346" fill="#7df9ff" font-size="17" text-anchor="middle">Wi-Fi</text>
+<text x="1030" y="367" fill="#e9e2ff" font-size="13" text-anchor="middle">192.168.21.1</text>
+<rect x="100.4" y="480" width="139.2" height="60" rx="9" fill="#1b0b3f" stroke="#b388ff" stroke-width="2.5"/>
+<text x="170" y="506" fill="#b388ff" font-size="17" text-anchor="middle">Desktop</text>
+<text x="170" y="527" fill="#e9e2ff" font-size="13" text-anchor="middle">192.168.10.20</text>
+<rect x="380.4" y="480" width="139.2" height="60" rx="9" fill="#1b0b3f" stroke="#b388ff" stroke-width="2.5"/>
+<text x="450" y="506" fill="#b388ff" font-size="17" text-anchor="middle">Laptop</text>
+<text x="450" y="527" fill="#e9e2ff" font-size="13" text-anchor="middle">192.168.11.50</text>
+<rect x="680.4" y="480" width="139.2" height="60" rx="9" fill="#1b0b3f" stroke="#5ce6a5" stroke-width="2.5"/>
+<text x="750" y="506" fill="#5ce6a5" font-size="17" text-anchor="middle">RPi web</text>
+<text x="750" y="527" fill="#e9e2ff" font-size="13" text-anchor="middle">192.168.20.30</text>
+<rect x="960.4" y="480" width="139.2" height="60" rx="9" fill="#1b0b3f" stroke="#5ce6a5" stroke-width="2.5"/>
+<text x="1030" y="506" fill="#5ce6a5" font-size="17" text-anchor="middle">RPi sensor</text>
+<text x="1030" y="527" fill="#e9e2ff" font-size="13" text-anchor="middle">192.168.21.60</text>
+<text x="40" y="606" fill="#c9bfe6" font-size="13">Solid: cable.  Dotted: Wi-Fi.  Switch and Wi-Fi boxes show the router address on that network.</text>
+</svg>

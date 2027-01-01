@@ -6,6 +6,7 @@
 echo "nmcli $*" >> "$CALLS"
 case "$*" in
   *GENERAL.CON-UUID*) echo old-uuid ;;
+  *'wifi list'*)     printf '%s\n' "$MOCK_WIFI" ;;
   *IP4.DNS*)          echo 192.168.1.1 ;;
   *'con up netcheck-'*) [[ $MOCK_DHCP != fail ]] ;;
 esac

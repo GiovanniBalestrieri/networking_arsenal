@@ -3,8 +3,8 @@
 # Copyright 2027 Giovanni Balestrieri and contributors
 #
 # Beep and print when the link changes. Leave running while someone plugs or
-# unplugs cables at the other end. Usage: ./cable-watch.sh [IFACE]
-cd "$(dirname "$0")" || exit 64
+# unplugs cables at the other end. Usage: cable-watch.sh [IFACE]
+cd "$(dirname "$0")/../.." || exit 64
 . lib/common.sh
 pick_iface "$1"
 echo "Watching $IFACE (Ctrl+C to stop)"
