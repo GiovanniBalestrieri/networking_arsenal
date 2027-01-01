@@ -17,6 +17,7 @@ wall socket for internet access.
 - [With or without sudo](#with-or-without-sudo)
 - [Testing a socket](#testing-a-socket)
 - [Tracing a cable](#tracing-a-cable)
+- [Agent skills and tools](#agent-skills-and-tools)
 - [Development](#development)
 
 ## Quick start
@@ -142,6 +143,59 @@ wired card, so you can leave Wi-Fi on.
 If you add a Wi-Fi router, set it to access point mode or connect its WAN port.
 Two routers joined by their LAN ports can hand out conflicting addresses;
 `sudo ./dhcp-servers.sh` lists both.
+
+## Agent skills and tools
+
+You can let a coding agent run the diagnosis. Open it in this folder and
+describe the problem. The repo includes instructions for these tools:
+
+| Agent | Instructions | Skills |
+|---|---|---|
+| Claude Code | `CLAUDE.md`, which imports `AGENTS.md` | `.claude/skills` |
+| OpenCode | `AGENTS.md` | `.agents/skills` |
+| Codex | `AGENTS.md` | `.agents/skills` |
+| Grok Build | `AGENTS.md` | `.agents/skills` |
+
+| Skill | Use it to |
+|---|---|
+| [`network-debug`](.agents/skills/network-debug/SKILL.md) | Find out why a socket has no internet |
+| [`cable-tracing`](.agents/skills/cable-tracing/SKILL.md) | Match a cable with its switch port |
+
+Example requests:
+
+```text
+This wall socket has no internet. Find out why without using sudo.
+Help me find which switch port this cable goes to. A colleague is at the switch.
+Read logs/cables.csv and list the sockets that failed, grouped by cause.
+```
+
+Commands that suit an agent, because they end without input and return a clear
+result:
+
+| Goal | Command | Read |
+|---|---|---|
+| Current state | `./nosudo-debug.sh -q` | `[ OK ]`, `[WARN]` and `[FAIL]` lines |
+| Internet test | `./netcheck.sh -d -l "Desk 3"` | [Exit code](#testing-a-socket) |
+| Nearby devices | `./nosudo-debug.sh` | IP and MAC list |
+| Link changes | `timeout 120 ./cable-watch.sh` | Times of `link UP` and `link DOWN` |
+| Past results | `cat logs/cables.csv` | One row per labelled test |
+
+A script can branch on the exit code:
+
+```bash
+./netcheck.sh -d -l "Desk 3"
+case $? in
+  0) echo "Socket ready" ;;
+  1) echo "Check the cable" ;;
+  2|3) echo "Check the switch and DHCP" ;;
+  4) echo "Check the router's WAN line" ;;
+  *) echo "Read the output above" ;;
+esac
+```
+
+The instructions tell agents to ask before they change the wired profile, cut a
+link or use `sudo`. Run `sudo` commands in your own terminal and keep your
+password out of the chat.
 
 ## Development
 
