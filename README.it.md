@@ -71,9 +71,11 @@ sono in [CONTRIBUTING.md](CONTRIBUTING.md) (in inglese).
 
 ## Licenza
 
-Copyright 2027 Giovanni Balestrieri and contributors. Creato per
-[Pesco Innovation Hub](https://pescoinnovationhub.com).
+Copyright 2027 Giovanni Balestrieri and contributors.
 
-Il progetto usa la [GNU General Public License v3.0](LICENSE) o successiva. Puoi
-usarlo, modificarlo e venderlo. Se lo distribuisci, condividi il codice sorgente con
-la stessa licenza e conserva i crediti in [NOTICE](NOTICE).
+Questo progetto è software libero: chiunque può usarlo, modificarlo, condividerlo e
+venderlo secondo la [GNU General Public License](LICENSE), versione 3 o successiva. Se lo
+distribuisci, condividi il codice sorgente con la stessa licenza e conserva i crediti in
+[NOTICE](NOTICE).
+
+Nato per la comunità del [Pesco Innovation Hub](https://pescoinnovationhub.com).
