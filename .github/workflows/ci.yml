@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: make lint
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'debian:12', 'kalilinux/kali-rolling']
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    steps:
+      - run: apt-get update && apt-get install -y bats make git tcpdump nmap
+      - uses: actions/checkout@v7
+      # A normal user is needed to test the root checks.
+      - run: |
+          useradd -m tester
+          chown -R tester .
+          su tester -c 'make test'

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Fake ip(8), driven by MOCK_IP, MOCK_GW and MOCK_MAC.
+case "$*" in
+  *'addr show'*)     [[ -z $MOCK_IP ]] || echo "2: eth0    inet $MOCK_IP brd 192.168.1.255 scope global eth0" ;;
+  *'route show'*)    [[ -z $MOCK_GW ]] || echo "default via $MOCK_GW proto dhcp metric 2000" ;;
+  *'neigh show'*)    echo "$MOCK_GW lladdr ${MOCK_MAC:-02:00:00:00:00:01} REACHABLE" ;;
+esac

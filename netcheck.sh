@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
-# Test whether the WIRED port has internet, ignoring Wi-Fi.
-# Exit: 0 internet, 1 no link, 2 no address, 3 no gateway, 4 no internet, 5 DNS/web problem
+#
+# Test the wired port for internet access and ignore Wi-Fi.
+#
+# Exit codes:
+#   0   internet works        3   no gateway
+#   1   no link               4   router reached, no internet
+#   2   no address            5   DNS or web problem
+#   64  usage or setup error
 cd "$(dirname "$0")" || exit 64
 . lib/common.sh
 
@@ -24,6 +30,9 @@ pick_iface "$ARG_IF"
 need ping; need curl; need dig
 
 TMP="netcheck-$$" OLD='' TEMP_ACTIVE=0 IP='' GW='' SPEED=''
+# Delete the temporary profile and reactivate the one that was in use.
+# Runs on exit, including after Ctrl+C.
+# shellcheck disable=SC2329  # called by the trap below
 restore() {
   ((TEMP_ACTIVE)) || return
   TEMP_ACTIVE=0
@@ -38,6 +47,8 @@ restore() {
 trap restore EXIT
 trap 'exit 130' INT TERM
 
+# Print the result, append it to the log when -l is set, and exit.
+# Arguments: exit code, message
 finish() {
   echo; echo "${B}RESULT: $2${N}"
   if [[ -n $LABEL ]]; then
@@ -49,19 +60,21 @@ finish() {
   exit "$1"
 }
 
+# 1. Physical link
 echo "${B}Testing $IFACE${N}"
 has_link || finish 1 "No link: cable dead, unplugged at the far end, or the far device is off"
-SPEED=$(cat "/sys/class/net/$IFACE/speed" 2>/dev/null)
+SPEED=$(cat "$SYS_NET/$IFACE/speed" 2>/dev/null)
 [[ $SPEED =~ ^[0-9]+$ ]] || SPEED=''
 ok "Link up${SPEED:+ at $SPEED Mb/s}"
 [[ -z $SPEED ]] || ((SPEED >= 1000)) || warn "Below gigabit: old/100 Mb device at the far end, or damaged wire pairs"
 
+# 2. Address
 if ((DHCP)); then
   need nmcli
   OLD=$(nmcli -g GENERAL.CON-UUID device show "$IFACE" 2>/dev/null)
   info "Requesting an address by DHCP (up to 20 s)..."
   TEMP_ACTIVE=1
-  # High metric keeps Wi-Fi as the laptop's main route during the test.
+  # Lower metrics win, so 2000 leaves Wi-Fi as the main route during the test.
   nmcli con add save no type ethernet ifname "$IFACE" con-name "$TMP" autoconnect no \
     ipv4.method auto ipv4.may-fail no ipv4.dhcp-timeout 20 ipv4.route-metric 2000 \
     ipv6.method auto ipv6.route-metric 2000 >/dev/null || die "Could not create the temporary profile"
@@ -73,10 +86,11 @@ IP=$(ip -4 -o addr show dev "$IFACE" scope global | awk '{print $4; exit}')
 [[ -n $IP ]] || finish 2 "Link but no IPv4 address. Try again with -d"
 ok "Address $IP"
 
+# 3. Gateway
 GW=$(ip -4 route show default dev "$IFACE" | awk '{for(i=1;i<NF;i++) if($i=="via"){print $(i+1); exit}}')
 if [[ -z $GW ]]; then
   ((DHCP)) && finish 3 "Address received but no gateway: DHCP server is not an internet router"
-  finish 3 "No gateway (fixed address?). This does NOT prove the cable is dead: use -d"
+  finish 3 "No gateway (fixed address?). The cable may still be good: use -d"
 fi
 if ping -c2 -W2 -I "$IFACE" "$GW" >/dev/null 2>&1; then
   ok "Router $GW answers"
@@ -85,11 +99,15 @@ else
 fi
 info "Router MAC: $(ip neigh show "$GW" dev "$IFACE" | grep -oE '([0-9a-f]{2}:){5}[0-9a-f]{2}' || echo unknown)"
 
+# 4. Internet by IP address, with no DNS involved
 NET=0
 for h in 8.8.8.8 1.1.1.1; do
   if ping -c2 -W2 -I "$IFACE" "$h" >/dev/null 2>&1; then ok "Internet: $h answers"; NET=1; else bad "$h does not answer"; fi
 done
 
+# 5. DNS and web. This Google address returns an empty HTTP 204; a login page
+# returns something else. --resolve makes curl use the address found through
+# the cable, since the system resolver may answer through Wi-Fi.
 HOST=connectivitycheck.gstatic.com WEB=000 ADDR=''
 for s in $(nmcli -g IP4.DNS device show "$IFACE" 2>/dev/null | tr '|' ' ') "$GW"; do
   ADDR=$(dig +short +time=2 +tries=1 -b "${IP%/*}" "@$s" "$HOST" A 2>/dev/null | grep -m1 -E '^[0-9.]+$')

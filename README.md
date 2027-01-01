@@ -1,51 +1,138 @@
 # networking_arsenal
 
-Small scripts to find out where a cable goes and whether it has internet.
-They use standard tools found in Kali, Debian and Ubuntu. Use them only on
-networks you administer.
+[![CI](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml)
+[![Release workflow](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/release.yml/badge.svg)](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/GiovanniBalestrieri/networking_arsenal)](https://github.com/GiovanniBalestrieri/networking_arsenal/releases/latest)
+![Bash](https://img.shields.io/badge/bash-5%2B-4EAA25?logo=gnubash&logoColor=white)
+![Platforms](https://img.shields.io/badge/platform-Kali%20%7C%20Debian%20%7C%20Ubuntu-557C94?logo=linux&logoColor=white)
 
-| Script | Question it answers |
+Bash scripts for tracing Ethernet cables through a building and testing each
+wall socket for internet access.
+
+- [Quick start](#quick-start)
+- [Scripts](#scripts)
+- [Testing a socket](#testing-a-socket)
+- [Tracing a cable](#tracing-a-cable)
+- [Development](#development)
+
+## Quick start
+
+You need a Linux laptop with an Ethernet port and NetworkManager.
+
+```bash
+git clone https://github.com/GiovanniBalestrieri/networking_arsenal.git
+cd networking_arsenal
+./install-tools.sh
+```
+
+Plug the laptop into a wall socket and run:
+
+```bash
+./netcheck.sh -d -l "Floor 2, desk 3"
+```
+
+```text
+Testing eth0
+[ OK ] Link up at 1000 Mb/s
+[INFO] Requesting an address by DHCP (up to 20 s)...
+[ OK ] Address 192.168.1.5/24
+[ OK ] Router 192.168.1.1 answers
+[INFO] Router MAC: 02:00:00:00:00:01
+[ OK ] Internet: 8.8.8.8 answers
+[ OK ] Internet: 1.1.1.1 answers
+[ OK ] DNS works (192.168.1.1)
+[ OK ] Web works
+
+RESULT: INTERNET WORKS on this cable
+[INFO] Saved to logs/cables.csv
+[INFO] Previous network profile restored
+```
+
+## Scripts
+
+| Script | Purpose | Root |
+|---|---|:---:|
+| `netcheck.sh` | Test the cable for internet access | No |
+| `cable-watch.sh` | Beep when the link goes up or down | No |
+| `port-blink.sh` | Blink the LED of your port on the switch | Yes |
+| `switch-id.sh` | Show the switch name and port (managed switches) | Yes |
+| `dhcp-servers.sh` | List the DHCP servers on the cable | Yes |
+| `lan-scan.sh` | List devices; root adds MAC address and vendor | Optional |
+| `install-tools.sh` | Install the required packages with `apt` | Uses `sudo` |
+
+The scripts pick the first wired card. To choose another, use
+`./netcheck.sh -i eth1`, or pass the name as the first argument to the other
+scripts: `./cable-watch.sh eth1`. List your cards with `ip -br link`.
+
+`port-blink.sh` cuts the link on your port for 3 seconds at a time.
+
+## Testing a socket
+
+| Option | Effect |
 |---|---|
-| `./netcheck.sh -d -l "P2 desk 3"` | Does this cable have internet? Saves the result under that label |
-| `./cable-watch.sh` | Which cable is mine? Beeps when the link changes |
-| `sudo ./port-blink.sh` | Which switch port is mine? Makes its LED blink |
-| `sudo ./switch-id.sh` | What is the switch's name and port? (managed switches only) |
-| `sudo ./dhcp-servers.sh` | Is there more than one router handing out addresses? |
-| `sudo ./lan-scan.sh` | What devices are on this network? |
-| `./install-tools.sh` | Installs everything needed |
+| `-d` | Request an address by DHCP, then restore your network profile |
+| `-i IFACE` | Use this network card |
+| `-l LABEL` | Append the result to `logs/cables.csv` under this name |
+| `-h` | Show help |
 
-## Why not just `ping 8.8.8.8`?
+Use `-d` for wall sockets. A laptop with a fixed address from another network
+reports no internet on a good cable. The script sends its tests through the
+wired card, so you can leave Wi-Fi on.
 
-If Wi-Fi is on, the ping may leave through Wi-Fi and say nothing about the cable.
-If the wired card has a fixed address, a good cable can look dead.
-`netcheck.sh -d` tests only the wired card with a temporary DHCP profile, then
-restores the previous profile.
-
-## Tracing a building, step by step
-
-1. **At the router:** plug the laptop into a LAN port and run `netcheck.sh -d`.
-   If this fails, the problem is the router or its line, not the walls.
-2. **At the switch** beside the router: repeat.
-3. **Find the riser:** plug the laptop into the far end on the other floor and run
-   `cable-watch.sh`. Have someone unplug the candidate at the switch: a beep means
-   you found it. No link at all? Check both ends are patched in.
-4. **At the far end:** run `netcheck.sh -d -l "riser"`.
-5. **Connect the riser to the floor switch**, then test and label each desk.
-6. An extra Wi-Fi router should be in access-point mode, or use its WAN port.
-   Joining LAN to LAN with its DHCP server on causes address conflicts.
-
-Never connect two cables between the same two switches: it can create a loop
-that takes the whole network down.
-
-## Reading the result
-
-| Exit code | Meaning | Look at |
-|---|---|---|
-| 0 | Internet works | Done |
-| 1 | No link | Cable, patching, far device power |
-| 2 | Link, no address | Switch not connected back to the router |
-| 3 | No gateway | Fixed address (use `-d`) or wrong DHCP server |
-| 4 | Router, no internet | Router's line/WAN |
+| Exit code | Result | Check next |
+|:---:|---|---|
+| 0 | Internet works | |
+| 1 | No link | Cable, patch panel, power on the far device |
+| 2 | No address | Connection between the switch and the router |
+| 3 | No gateway | Run again with `-d`; look for a second DHCP server |
+| 4 | Router reached, no internet | The router's WAN line |
 | 5 | DNS or web problem | Login page, filter, DNS settings |
+| 64 | Usage or setup error | The message on screen |
 
-Results stay in `logs/`, which git ignores.
+## Tracing a cable
+
+1. Plug the laptop into a LAN port on the main router and run
+   `./netcheck.sh -d`. If this fails, fix the router or its line first.
+2. Repeat the test on the switch next to the router.
+3. Go to the far end of the cable, plug in the laptop and run
+   `./cable-watch.sh`. Ask a colleague to unplug cables at the switch one at a
+   time. The laptop beeps when they pull yours.
+4. Label both ends, then run `./netcheck.sh -d -l "Riser, floor 2"`.
+5. Connect the cable to the floor switch and test each desk socket.
+
+> [!WARNING]
+> Use one cable between any two switches. A second one can create a loop and
+> take the network down.
+
+If you add a Wi-Fi router, set it to access point mode or connect its WAN port.
+Two routers joined by their LAN ports can hand out conflicting addresses;
+`sudo ./dhcp-servers.sh` lists both.
+
+## Development
+
+Install the tools with `sudo apt install make bats shellcheck`.
+
+```bash
+make lint   # ShellCheck
+make test   # Bats test suite
+```
+
+The tests replace `ip`, `ping`, `nmcli`, `dig` and `curl` with the fakes in
+`tests/mocks`, so they run without a cable and leave your network settings
+alone. They do not cover the network traffic of the root scripts.
+
+GitHub Actions runs both on each push to `main` and each pull request, with the
+tests on Ubuntu 22.04, Ubuntu 24.04, Debian 12 and Kali. To publish a release,
+push a version tag:
+
+```bash
+git tag -a v1.2.3 -m "v1.2.3"
+git push origin v1.2.3
+```
+
+The release workflow repeats the checks, then uploads a tarball and its SHA-256
+checksum.
+
+## Permitted use
+
+Run these scripts on networks you administer or have permission to test.

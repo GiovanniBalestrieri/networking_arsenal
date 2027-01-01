@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fake ping(8). Hosts listed in MOCK_ALIVE answer.
+echo "ping $*" >> "$CALLS"
+[[ " $MOCK_ALIVE " == *" ${!#} "* ]]

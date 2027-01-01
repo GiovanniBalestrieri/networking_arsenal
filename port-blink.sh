@@ -4,9 +4,10 @@
 cd "$(dirname "$0")" || exit 64
 . lib/common.sh
 pick_iface "$1"
-[[ $EUID == 0 ]] || die "Run with sudo"
 N_BLINK=${2:-10}
 [[ $N_BLINK =~ ^[0-9]+$ ]] || die "COUNT must be a number"
+[[ $EUID == 0 ]] || die "Run with sudo"
+# Leave the port up on any exit, including Ctrl+C.
 trap 'ip link set "$IFACE" up' EXIT
 trap 'exit 130' INT TERM
 for ((i = 1; i <= N_BLINK; i++)); do

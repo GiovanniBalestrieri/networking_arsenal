@@ -5,9 +5,10 @@ cd "$(dirname "$0")" || exit 64
 . lib/common.sh
 pick_iface "$1"
 echo "Watching $IFACE (Ctrl+C to stop)"
+# Poll the link state and print only the changes.
 last=''
 while :; do
-  if has_link; then now="UP $(cat "/sys/class/net/$IFACE/speed") Mb/s"; else now=DOWN; fi
+  if has_link; then now="UP $(cat "$SYS_NET/$IFACE/speed") Mb/s"; else now=DOWN; fi
   if [[ $now != "$last" ]]; then
     printf '%s  ' "$(date +%T)"
     if [[ $now == DOWN ]]; then bad "link DOWN"; printf '\a'; else ok "link $now"; printf '\a\a'; fi

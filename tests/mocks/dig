@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Fake dig(1). Prints MOCK_DNS, or nothing when DNS is broken.
+echo "$MOCK_DNS"
