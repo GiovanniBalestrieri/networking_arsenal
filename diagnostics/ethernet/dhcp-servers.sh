@@ -3,8 +3,8 @@
 # Copyright 2027 Giovanni Balestrieri and contributors
 #
 # List DHCP servers on this cable. More than one usually means a second router
-# is wrongly connected by a LAN port. Usage: sudo ./dhcp-servers.sh [IFACE]
-cd "$(dirname "$0")" || exit 64
+# is wrongly connected by a LAN port. Usage: sudo dhcp-servers.sh [IFACE]
+cd "$(dirname "$0")/../.." || exit 64
 . lib/common.sh
 pick_iface "$1"
 need nmap

@@ -4,4 +4,5 @@
 #
 # Fake ping(8). Hosts listed in MOCK_ALIVE answer.
 echo "ping $*" >> "$CALLS"
+[[ -z $MOCK_LOSS ]] || echo "10 packets transmitted, $MOCK_LOSS% packet loss"
 [[ " $MOCK_ALIVE " == *" ${!#} "* ]]

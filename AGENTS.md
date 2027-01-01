@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-Bash scripts that trace Ethernet cables and test wired internet access. This
+A networking course, security scenarios and Bash tools for Ethernet and Wi-Fi. This
 file applies to Claude Code, OpenCode, Codex and Grok Build. `CLAUDE.md` imports
 it, so edit only this file.
 
@@ -8,7 +8,9 @@ it, so edit only this file.
 
 | Path | Content |
 |---|---|
-| `*.sh` | One script per task, run from any directory |
+| `courses/level-N/` | Lectures and exercises |
+| `security/level-N/` | Defensive test scenarios |
+| `diagnostics/ethernet/`, `diagnostics/wireless/` | One script per task, run from any directory |
 | `lib/common.sh` | Shared helpers: output, card detection, link check |
 | `tests/` | Bats tests; `tests/mocks` holds fake network commands |
 | `.agents/skills/` | Skills for debugging a network; `.claude/skills` links here |
@@ -36,6 +38,14 @@ Run both before each commit.
 - Add a test for each new behaviour. Tests must not touch the real network.
 - Comment the reason for a choice. Skip comments that repeat the code.
 
+## Course rules
+
+- Each level has a diagram in `assets/`, a lecture, commands, exercises with
+  hidden answers and a checklist. Use the addresses from its diagram.
+- In `security/`, name the setting to review and the reason. Do not include
+  configuration files or tools that attack a target.
+- State that tests need permission wherever a lesson scans or loads a machine.
+
 ## Public repository
 
 - Never commit names of people, companies, clients or sites, real MAC or public
@@ -54,6 +64,6 @@ Run both before each commit.
 ## Running the scripts
 
 - Work only on networks the user administers or may test.
-- Start with `./nosudo-debug.sh`, which changes nothing.
+- Start with `./diagnostics/ethernet/nosudo-debug.sh`, which changes nothing.
 - Ask before `netcheck.sh -d` (replaces the wired profile during the test),
   `port-blink.sh` (cuts the link) and any `sudo` command. Never ask for a password in chat.

@@ -13,7 +13,7 @@ person works at the other.
 Tell the user to unplug the candidate cables at the switch one at a time, then:
 
 ```bash
-timeout 120 ./cable-watch.sh
+timeout 120 ./diagnostics/ethernet/cable-watch.sh
 ```
 
 The script runs until stopped, so always use `timeout`. Exit code 124 means the
@@ -25,14 +25,14 @@ the person unplugged at that moment. Match the printed time with their report.
 Ask the user to run these in their own terminal:
 
 ```bash
-sudo ./switch-id.sh          # names the switch and port, on managed switches
-sudo ./port-blink.sh eth0 5  # blinks the port LED; cuts the link each time
+sudo ./diagnostics/ethernet/switch-id.sh          # names the switch and port, on managed switches
+sudo ./diagnostics/ethernet/port-blink.sh eth0 5  # blinks the port LED; cuts the link each time
 ```
 
 ## Record the result
 
 ```bash
-./netcheck.sh -l "Riser, floor 2"
+./diagnostics/ethernet/netcheck.sh -l "Riser, floor 2"
 ```
 
 This appends a row to `logs/cables.csv`. Warn the user never to join two

@@ -3,8 +3,8 @@
 # Copyright 2027 Giovanni Balestrieri and contributors
 #
 # Drop and restore the link in a slow rhythm so you can spot the blinking LED
-# on the far switch. Interrupts this port. Usage: sudo ./port-blink.sh [IFACE] [COUNT]
-cd "$(dirname "$0")" || exit 64
+# on the far switch. Interrupts this port. Usage: sudo port-blink.sh [IFACE] [COUNT]
+cd "$(dirname "$0")/../.." || exit 64
 . lib/common.sh
 pick_iface "$1"
 N_BLINK=${2:-10}
