@@ -1,10 +1,13 @@
 # shellcheck shell=bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Build a healthy fake network. Each test then breaks one part of it.
 common_setup() {
   # Work on a copy so tests cannot touch the real logs/ directory.
   # Bats 1.2 on Ubuntu 22.04 has no BATS_TEST_TMPDIR, so make the directory here.
   WORK=$(mktemp -d) || return 1
-  cp -R "$BATS_TEST_DIRNAME/../"{lib,*.sh} "$WORK/"
+  cp -R "$BATS_TEST_DIRNAME/../"{lib,diagnostics} "$WORK/"
   cd "$WORK" || return 1
 
   export SYS_NET=$WORK/net CALLS=$WORK/calls

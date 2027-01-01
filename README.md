@@ -7,143 +7,77 @@
 [![CI](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/ci.yml)
 [![Release workflow](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/release.yml/badge.svg)](https://github.com/GiovanniBalestrieri/networking_arsenal/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/GiovanniBalestrieri/networking_arsenal)](https://github.com/GiovanniBalestrieri/networking_arsenal/releases/latest)
+[![License: GPL v3 or later](https://img.shields.io/badge/license-GPLv3%2B-blue)](LICENSE)
 ![Bash](https://img.shields.io/badge/bash-5%2B-4EAA25?logo=gnubash&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platform-Kali%20%7C%20Debian%20%7C%20Ubuntu-557C94?logo=linux&logoColor=white)
 
-Bash scripts for tracing Ethernet cables through a building and testing each
-wall socket for internet access.
+Learn how networks work, find out why one is broken and test how well it is
+protected. The repository combines a course in three levels with Bash tools for
+Ethernet and Wi-Fi, all for Ubuntu, Debian and Kali Linux.
 
+![Two routers, each with a wired and a Wi-Fi network](assets/level-3.svg)
+
+- [What is inside](#what-is-inside)
+- [Learning path](#learning-path)
 - [Quick start](#quick-start)
 - [With or without sudo](#with-or-without-sudo)
-- [Testing a socket](#testing-a-socket)
-- [Tracing a cable](#tracing-a-cable)
 - [Agent skills and tools](#agent-skills-and-tools)
 - [Development](#development)
 - [Contributing](#contributing)
+- [License](#license)
+
+## What is inside
+
+| Folder | Content |
+|---|---|
+| [`courses/`](courses/README.md) | Lectures and exercises, levels 1 to 3 |
+| [`diagnostics/ethernet/`](diagnostics/ethernet/README.md) | Test sockets, trace cables, find devices |
+| [`diagnostics/wireless/`](diagnostics/wireless/README.md) | Check Wi-Fi signal, security and packet loss |
+| [`security/`](security/README.md) | Defensive test scenarios, levels 1 to 3 |
+| `assets/` | Network diagrams and images |
+| `lib/`, `tests/` | Shared functions and the test suite |
+| `.agents/skills/` | Instructions for coding agents |
+
+## Learning path
+
+| Level | Course | Then practise security |
+|:---:|---|---|
+| 1 | [Your first network](courses/level-1/README.md): laptop, desktop, switch, router, SSH | [Know what you expose](security/level-1/README.md) |
+| 2 | [Servers](courses/level-2/README.md): frontend, backend, ports, errors | [Harden a server](security/level-2/README.md) |
+| 3 | [Larger networks](courses/level-3/README.md): several routers, Wi-Fi, routes | [Survive an overload](security/level-3/README.md) |
+
+Here to fix a connection? Go to [Quick start](#quick-start).
 
 ## Quick start
-
-You need a Linux laptop with an Ethernet port and NetworkManager.
 
 ```bash
 git clone https://github.com/GiovanniBalestrieri/networking_arsenal.git
 cd networking_arsenal
-./install-tools.sh
+./diagnostics/ethernet/nosudo-debug.sh    # wired connection
+./diagnostics/wireless/wifi-check.sh      # Wi-Fi connection
 ```
 
-Plug the laptop into a wall socket and run:
+To test a wall socket for internet access, install the tools and run `netcheck.sh`:
 
 ```bash
-./netcheck.sh -d -l "Floor 2, desk 3"
-```
-
-```text
-Testing eth0
-[ OK ] Link up at 1000 Mb/s
-[INFO] Requesting an address by DHCP (up to 20 s)...
-[ OK ] Address 192.168.1.5/24
-[ OK ] Router 192.168.1.1 answers
-[INFO] Router MAC: 02:00:00:00:00:01
-[ OK ] Internet: 8.8.8.8 answers
-[ OK ] Internet: 1.1.1.1 answers
-[ OK ] DNS works (192.168.1.1)
-[ OK ] Web works
-
-RESULT: INTERNET WORKS on this cable
-[INFO] Saved to logs/cables.csv
-[INFO] Previous network profile restored
+./install-tools.sh
+./diagnostics/ethernet/netcheck.sh -d -l "Floor 2, desk 3"
 ```
 
 ## With or without sudo
 
 > [!TIP]
-> **No admin password? You can still debug the network.** Clone the repo and run
-> `./nosudo-debug.sh`. It needs `bash`, `ip` and `ping`, which most Linux
-> systems include, so you can skip `install-tools.sh`.
+> **No admin password? You can still debug the network.** `nosudo-debug.sh` needs
+> `bash`, `ip` and `ping`, which most Linux systems include, so you can skip
+> `install-tools.sh`.
 
-### Without sudo
-
-| Script | Purpose |
+| Without sudo | With sudo |
 |---|---|
-| `nosudo-debug.sh` | Report the link, address, gateway, routers and nearby devices |
-| `netcheck.sh` | Test the cable for internet access |
-| `cable-watch.sh` | Beep when the link goes up or down |
-| `lan-scan.sh` | List devices with `nmap` |
-
-```bash
-./nosudo-debug.sh        # full report, about 10 seconds
-./nosudo-debug.sh -q     # skip the search for other devices
-./cable-watch.sh         # find your cable by unplugging it
-./netcheck.sh -d         # get an address and test for internet
-```
-
-`netcheck.sh` needs `curl` and `dig`. Its `-d` option asks NetworkManager for a
-temporary profile. Desktop sessions allow this in most setups; over SSH,
-NetworkManager may refuse or ask for a password.
-
-### With sudo
-
-| Script | Purpose |
-|---|---|
-| `port-blink.sh` | Blink the LED of your port on the switch |
-| `switch-id.sh` | Show the switch name and port (managed switches) |
-| `dhcp-servers.sh` | List the DHCP servers on the cable |
-| `lan-scan.sh` | List devices with MAC address and vendor |
-| `install-tools.sh` | Install the packages with `apt`; calls `sudo` itself |
-
-```bash
-sudo ./switch-id.sh      # which switch and port am I on?
-sudo ./dhcp-servers.sh   # is a second router handing out addresses?
-sudo ./lan-scan.sh       # which devices are here?
-```
-
-The scripts pick the first wired card. To choose another, use
-`-i eth1` with `netcheck.sh` and `nosudo-debug.sh`, or pass the name as the first argument to the other
-scripts: `./cable-watch.sh eth1`. List your cards with `ip -br link`.
-
-`port-blink.sh` cuts the link on your port for 3 seconds at a time.
-
-## Testing a socket
-
-| Option | Effect |
-|---|---|
-| `-d` | Request an address by DHCP, then restore your network profile |
-| `-i IFACE` | Use this network card |
-| `-l LABEL` | Append the result to `logs/cables.csv` under this name |
-| `-h` | Show help |
-
-Use `-d` for wall sockets. A laptop with a fixed address from another network
-reports no internet on a good cable. The script sends its tests through the
-wired card, so you can leave Wi-Fi on.
-
-| Exit code | Result | Check next |
-|:---:|---|---|
-| 0 | Internet works | |
-| 1 | No link | Cable, patch panel, power on the far device |
-| 2 | No address | Connection between the switch and the router |
-| 3 | No gateway | Run again with `-d`; look for a second DHCP server |
-| 4 | Router reached, no internet | The router's WAN line |
-| 5 | DNS or web problem | Login page, filter, DNS settings |
-| 64 | Usage or setup error | The message on screen |
-
-## Tracing a cable
-
-1. Plug the laptop into a LAN port on the main router and run
-   `./netcheck.sh -d`. If this fails, fix the router or its line first.
-2. Repeat the test on the switch next to the router.
-3. Go to the far end of the cable, plug in the laptop and run
-   `./cable-watch.sh`. Ask a colleague to unplug cables at the switch one at a
-   time. The laptop beeps when they pull yours.
-4. Label both ends, then run `./netcheck.sh -d -l "Riser, floor 2"`.
-5. Connect the cable to the floor switch and test each desk socket.
-
-> [!WARNING]
-> Use one cable between any two switches. A second one can create a loop and
-> take the network down.
-
-If you add a Wi-Fi router, set it to access point mode or connect its WAN port.
-Two routers joined by their LAN ports can hand out conflicting addresses;
-`sudo ./dhcp-servers.sh` lists both.
+| `nosudo-debug.sh`: full report on the wired network | `port-blink.sh`: blink your port on the switch |
+| `netcheck.sh`: test for internet access | `switch-id.sh`: name the switch and port |
+| `cable-watch.sh`: beep when the link changes | `dhcp-servers.sh`: find a second router |
+| `lan-scan.sh`: list devices | `lan-scan.sh`: list devices with MAC and vendor |
+| `wifi-check.sh`: check the Wi-Fi connection | `install-tools.sh`: install packages with `apt` |
 
 ## Agent skills and tools
 
@@ -175,16 +109,17 @@ result:
 
 | Goal | Command | Read |
 |---|---|---|
-| Current state | `./nosudo-debug.sh -q` | `[ OK ]`, `[WARN]` and `[FAIL]` lines |
-| Internet test | `./netcheck.sh -d -l "Desk 3"` | [Exit code](#testing-a-socket) |
-| Nearby devices | `./nosudo-debug.sh` | IP and MAC list |
-| Link changes | `timeout 120 ./cable-watch.sh` | Times of `link UP` and `link DOWN` |
+| Current state | `./diagnostics/ethernet/nosudo-debug.sh -q` | `[ OK ]`, `[WARN]` and `[FAIL]` lines |
+| Internet test | `./diagnostics/ethernet/netcheck.sh -d -l "Desk 3"` | [Exit code](diagnostics/ethernet/README.md#testing-a-socket) |
+| Nearby devices | `./diagnostics/ethernet/nosudo-debug.sh` | IP and MAC list |
+| Link changes | `timeout 120 ./diagnostics/ethernet/cable-watch.sh` | Times of `link UP` and `link DOWN` |
+| Wi-Fi state | `./diagnostics/wireless/wifi-check.sh` | Exit code |
 | Past results | `cat logs/cables.csv` | One row per labelled test |
 
 A script can branch on the exit code:
 
 ```bash
-./netcheck.sh -d -l "Desk 3"
+./diagnostics/ethernet/netcheck.sh -d -l "Desk 3"
 case $? in
   0) echo "Socket ready" ;;
   1) echo "Check the cable" ;;
@@ -223,6 +158,15 @@ Kali.
 from `develop` as `feature/<name>` and open your pull request there. Merged
 branches stay in the repository. [CONTRIBUTING.md](CONTRIBUTING.md) explains the
 workflow and the release steps.
+
+## License
+
+Copyright 2027 Giovanni Balestrieri and contributors. Created for
+[Pesco Innovation Hub](https://pescoinnovationhub.com).
+
+This project uses the [GNU General Public License v3.0](LICENSE) or later. You
+may use, change and sell it. If you distribute it, share the source under the
+same license and keep the credits in [NOTICE](NOTICE).
 
 ## Permitted use
 

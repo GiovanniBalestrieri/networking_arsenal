@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
 #
 # Report on the wired network without sudo, a password or extra packages.
 # Needs only bash, ip and ping; nmcli adds the DHCP details when present.
 # Reads the current settings and changes nothing.
 #
 # Exit codes: 0 report finished, 64 usage or setup error
-cd "$(dirname "$0")" || exit 64
+cd "$(dirname "$0")/../.." || exit 64
 . lib/common.sh
 
 usage() {
   cat <<'U'
-Usage: ./nosudo-debug.sh [-q] [-i IFACE]
+Usage: nosudo-debug.sh [-q] [-i IFACE]
   -q  quick: skip the search for other devices
   -i  interface (default: first wired card)
 U
@@ -39,7 +41,7 @@ title "Address"
 IP=$(ip -4 -o addr show dev "$IFACE" scope global | awk '{print $4; exit}')
 GW=$(ip -4 route show default dev "$IFACE" | awk '{for(i=1;i<NF;i++) if($i=="via"){print $(i+1); exit}}')
 if [[ -n $IP ]]; then ok "Address $IP"; else warn "No IPv4 address"; fi
-if [[ -n $GW ]]; then ok "Gateway $GW"; else warn "No gateway. Run ./netcheck.sh -d to try DHCP"; fi
+if [[ -n $GW ]]; then ok "Gateway $GW"; else warn "No gateway. Run netcheck.sh -d to try DHCP"; fi
 if command -v nmcli >/dev/null; then
   nmcli -f DHCP4 device show "$IFACE" 2>/dev/null |
     grep -E 'dhcp_server_identifier|domain_name_servers|dhcp_lease_time' | sed 's/^[^ ]* */  /'

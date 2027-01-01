@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Fake nmcli(1). Records calls; MOCK_DHCP=fail makes the temporary profile fail.
 echo "nmcli $*" >> "$CALLS"
 case "$*" in
   *GENERAL.CON-UUID*) echo old-uuid ;;
+  *'wifi list'*)     printf '%s\n' "$MOCK_WIFI" ;;
   *IP4.DNS*)          echo 192.168.1.1 ;;
   *'con up netcheck-'*) [[ $MOCK_DHCP != fail ]] ;;
 esac

@@ -31,6 +31,18 @@ Add a test for new behaviour and update the README when usage changes. Keep real
 addresses, names and passwords out of commits. [AGENTS.md](AGENTS.md) lists the
 code rules, for people and coding agents.
 
+## License of contributions
+
+By contributing, you agree to license your work under the GNU GPL version 3 or
+later, with the attribution term in [NOTICE](NOTICE). You keep your copyright.
+Start each new script with the SPDX and copyright lines used in the others.
+
+## Add a lecture
+
+Put it in `courses/level-N/` or `security/level-N/` and link it from the level's
+README. Follow the structure of the existing levels: diagram, lecture, commands,
+exercises with answers, checklist. Draw diagrams as SVG files in `assets/`.
+
 ## Publish a release
 
 Versions follow [Semantic Versioning](https://semver.org). GitHub Actions

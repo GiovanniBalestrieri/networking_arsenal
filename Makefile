@@ -5,7 +5,7 @@ NAME := networking_arsenal-$(VERSION)
 all: lint test
 
 lint:
-	shellcheck -x *.sh lib/*.sh tests/helper.bash tests/mocks/*
+	shellcheck -x *.sh lib/*.sh diagnostics/*/*.sh tests/helper.bash tests/mocks/*
 
 test:
 	bats tests

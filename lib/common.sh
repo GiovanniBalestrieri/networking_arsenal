@@ -1,4 +1,7 @@
 # shellcheck shell=bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Shared helpers. Source this file; do not run it.
 
 # Kernel view of the network cards. The tests point this at a fake tree.

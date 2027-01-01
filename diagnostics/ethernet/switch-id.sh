@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027 Giovanni Balestrieri and contributors
+#
 # Wait for an LLDP/CDP announcement naming the switch and port at the far end.
-# Only managed switches send these. Usage: sudo ./switch-id.sh [IFACE]
-cd "$(dirname "$0")" || exit 64
+# Only managed switches send these. Usage: sudo switch-id.sh [IFACE]
+cd "$(dirname "$0")/../.." || exit 64
 . lib/common.sh
 pick_iface "$1"
 need tcpdump
