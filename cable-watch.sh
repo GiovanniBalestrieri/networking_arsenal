@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Beep and print when the link changes. Leave running while someone plugs or
+# unplugs cables at the other end. Usage: ./cable-watch.sh [IFACE]
+cd "$(dirname "$0")" || exit 64
+. lib/common.sh
+pick_iface "$1"
+echo "Watching $IFACE (Ctrl+C to stop)"
+last=''
+while :; do
+  if has_link; then now="UP $(cat "/sys/class/net/$IFACE/speed") Mb/s"; else now=DOWN; fi
+  if [[ $now != "$last" ]]; then
+    printf '%s  ' "$(date +%T)"
+    if [[ $now == DOWN ]]; then bad "link DOWN"; printf '\a'; else ok "link $now"; printf '\a\a'; fi
+    last=$now
+  fi
+  sleep 0.3
+done
