@@ -19,6 +19,7 @@ wall socket for internet access.
 - [Tracing a cable](#tracing-a-cable)
 - [Agent skills and tools](#agent-skills-and-tools)
 - [Development](#development)
+- [Contributing](#contributing)
 
 ## Quick start
 
@@ -210,17 +211,18 @@ The tests replace `ip`, `ping`, `nmcli`, `dig` and `curl` with the fakes in
 `tests/mocks`, so they run without a cable and leave your network settings
 alone. They do not cover the network traffic of the root scripts.
 
-GitHub Actions runs both on each push to `main` and each pull request, with the
-tests on Ubuntu 22.04, Ubuntu 24.04, Debian 12 and Kali. To publish a release,
-push a version tag:
+GitHub Actions runs both on pull requests and on pushes to `main`, `develop` and
+release branches. The tests run on Ubuntu 22.04, Ubuntu 24.04, Debian 12 and
+Kali.
 
-```bash
-git tag -a v1.2.3 -m "v1.2.3"
-git push origin v1.2.3
-```
+## Contributing
 
-The release workflow repeats the checks, then uploads a tarball and its SHA-256
-checksum.
+[![Branching model: features merge into develop, releases go to main](assets/branching.svg)](CONTRIBUTING.md)
+
+`main` holds stable, tagged releases and `develop` holds ongoing work. Branch
+from `develop` as `feature/<name>` and open your pull request there. Merged
+branches stay in the repository. [CONTRIBUTING.md](CONTRIBUTING.md) explains the
+workflow and the release steps.
 
 ## Permitted use
 
