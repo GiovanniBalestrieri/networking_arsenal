@@ -9,6 +9,9 @@ diagram, a short lecture, commands to try and exercises with answers.
 | [2. Servers](level-2/README.md) | Follow a request from frontend to backend | [Harden a server](../security/level-2/README.md) |
 | [3. Larger networks](level-3/README.md) | Trace traffic across routers and Wi-Fi | [Survive an overload](../security/level-3/README.md) |
 
+Practise each level in the [game](../README.md#play-the-game), which needs one
+computer and no network.
+
 Finish a level, then do its security scenario. The addresses in the diagrams are
 examples; replace them with the ones on your network.
 

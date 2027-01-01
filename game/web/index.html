@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!--
+SPDX-License-Identifier: GPL-3.0-or-later
+Copyright 2027 Giovanni Balestrieri and contributors
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Networking Arsenal: the game</title>
+<!-- An empty icon stops the browser from asking the server for favicon.ico. -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">NETWORKING ARSENAL</h1>
+  <nav id="levels" class="levels"></nav>
+  <div id="progress" class="progress" hidden>
+    <span id="progress-text"></span>
+    <progress id="progress-bar" max="1" value="0" aria-labelledby="progress-text"></progress>
+  </div>
+  <button id="reset" type="button" class="quiet" hidden></button>
+</header>
+
+<div id="loading" class="notice" role="status">
+  <p id="loading-text">Loading the game. This needs JavaScript.</p>
+  <p id="loading-slow" hidden></p>
+</div>
+
+<div id="failure" class="notice failure" role="alert" hidden>
+  <h2 id="failure-title"></h2>
+  <p id="failure-text"></p>
+  <pre><code>./play.sh</code></pre>
+  <p id="failure-detail" class="detail"></p>
+  <button id="retry" type="button"></button>
+</div>
+
+<main id="game" hidden>
+  <section class="panel mission" aria-labelledby="mission-title">
+    <p id="mission-count" class="eyebrow"></p>
+    <h2 id="mission-title" tabindex="-1"></h2>
+    <p id="mission-task" class="task"></p>
+    <div id="options" class="options" role="group" aria-labelledby="mission-title"></div>
+    <div id="answer-form" class="answer" hidden>
+      <label id="answer-label" for="answer"></label>
+      <input id="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+      <button id="answer-send" type="button"></button>
+    </div>
+    <div class="actions">
+      <button id="next" type="button" class="primary" hidden></button>
+      <button id="hint" type="button"></button>
+      <a id="lecture" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+    <pre id="feedback" class="feedback" hidden></pre>
+  </section>
+
+  <section class="panel terminal" aria-labelledby="terminal-title">
+    <h2 id="terminal-title" class="eyebrow"></h2>
+    <div id="output" class="output" role="log" aria-live="polite" aria-labelledby="terminal-title" tabindex="0"></div>
+    <div class="line">
+      <label id="prompt" for="command"></label>
+      <input id="command" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="terminal-help">
+      <button id="command-send" type="button"></button>
+    </div>
+    <p id="terminal-help" class="detail"></p>
+  </section>
+
+  <section class="panel map" aria-labelledby="map-title">
+    <h2 id="map-title" class="eyebrow"></h2>
+    <div id="map-scroll" class="map-scroll">
+      <svg id="map" viewBox="0 0 1200 620" role="group" aria-labelledby="map-title"></svg>
+    </div>
+    <p id="machine" class="machine" role="status"></p>
+    <p id="legend" class="detail"></p>
+  </section>
+</main>
+
+<dialog id="confirm" aria-labelledby="confirm-text">
+  <p id="confirm-text"></p>
+  <div class="actions">
+    <button id="confirm-no" type="button"></button>
+    <button id="confirm-yes" type="button" class="primary"></button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
