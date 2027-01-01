@@ -22,6 +22,7 @@ Ethernet and Wi-Fi, all for Ubuntu, Debian and Kali Linux.
 - [Quick start](#quick-start)
 - [With or without sudo](#with-or-without-sudo)
 - [Agent skills and tools](#agent-skills-and-tools)
+- [Roadmap](#roadmap)
 - [Development](#development)
 - [Contributing](#contributing)
 - [License](#license)
@@ -45,6 +46,9 @@ Ethernet and Wi-Fi, all for Ubuntu, Debian and Kali Linux.
 | 1 | [Your first network](courses/level-1/README.md): laptop, desktop, switch, router, SSH | [Know what you expose](security/level-1/README.md) |
 | 2 | [Servers](courses/level-2/README.md): frontend, backend, ports, errors | [Harden a server](security/level-2/README.md) |
 | 3 | [Larger networks](courses/level-3/README.md): several routers, Wi-Fi, routes | [Survive an overload](security/level-3/README.md) |
+
+Every computer in the course runs Ubuntu for now. A Windows desktop is on the
+[roadmap](#roadmap).
 
 Here to fix a connection? Go to [Quick start](#quick-start).
 
@@ -132,6 +136,25 @@ esac
 The instructions tell agents to ask before they change the wired profile, cut a
 link or use `sudo`. Run `sudo` commands in your own terminal and keep your
 password out of the chat.
+
+## Roadmap
+
+**Now:** the laptops, desktops and servers in the course run Ubuntu.
+
+**Planned:** a Windows desktop joins the network, and you repeat the same checks
+from it. These built-in Windows commands cover the level 1 and 2 tasks:
+
+| Task | Ubuntu | Windows (PowerShell) |
+|---|---|---|
+| Address and gateway | `ip addr`, `ip route` | `ipconfig` |
+| Reach a machine | `ping -c 3 <host>` | `ping <host>` |
+| Routers on the way | `traceroute <host>` | `tracert <host>` |
+| Look up a name | `dig <name>` | `Resolve-DnsName <name>` |
+| Test one port | `nmap -p 22 <host>` | `Test-NetConnection <host> -Port 22` |
+| Listening ports | `ss -tln` | `Get-NetTCPConnection -State Listen` |
+| Remote shell | `ssh user@host` | `ssh user@host` |
+
+The Bash scripts do not support Windows yet.
 
 ## Development
 
